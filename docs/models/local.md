@@ -4,7 +4,10 @@ description: Download the free models and run them inside the gateway.
 
 # Run models locally
 
-The free models run inside the gateway process on CPU. Text never leaves your machine.
+Models run inside the gateway process on CPU. Text never leaves your machine.
+
+!!! note
+    `rungated-embed-mini` and `rungated-guard-mini` are still in training. `rungated models pull` says so until they are published. The same steps work today with [your own model](your_own.md).
 
 <div class="steps" markdown>
 
@@ -13,7 +16,7 @@ The free models run inside the gateway process on CPU. Text never leaves your ma
 Local models need ONNX Runtime. The easiest way is the ONNX image:
 
 ```bash
-docker pull ghcr.io/amareshhebbar/rungated:0.10.0-onnx
+docker pull ghcr.io/amareshhebbar/rungated:0.11.0-onnx
 ```
 
 Or build it yourself with ONNX Runtime installed (`make tools-onnx` on Fedora):
@@ -61,4 +64,4 @@ Add your own attacks and safe examples to the bank to tune it to your domain wit
 
 ## Using both
 
-When the embedder and the classifier are both on, the higher score wins. When hosted models are also on, they run first and these local models take over if the hosted ones are unreachable or a trial ends.
+When the embedder and the classifier are both on, the higher score wins. When a model server is also on, it runs first and these local models take over if it is unreachable.

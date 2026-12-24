@@ -1,5 +1,5 @@
 ---
-description: Free models forever, stronger models free to try, or bring your own.
+description: Bring your own ONNX model today. Free Rungated models are in training.
 ---
 
 # Models
@@ -12,36 +12,22 @@ Rules catch known attack patterns in microseconds. Models catch what rules miss:
 
 ## The catalog
 
-| Model | Kind | Base | Access |
-| --- | --- | --- | --- |
-| `rungated-embed-mini` | embedder | all MiniLM L6 v2, 22M | free forever |
-| `rungated-guard-mini` | classifier | DeBERTa v3 xsmall, 70M | free forever |
-| `rungated-embed-multi` | embedder, 100 languages | multilingual E5 small, 118M | 30 day trial |
-| `rungated-guard-small` | classifier, multilingual | mDeBERTa v3 base, 280M | 30 day trial |
-| `rungated-pii-small` | span NER | GLiNER small v2.1, 166M | 30 day trial |
-| `rungated-guard-large` | classifier, long context | ModernBERT large, 395M | 14 day trial |
-| `rungated-pii-multi` | span NER, six languages | GLiNER multi PII v1, 209M | 14 day trial |
-| `rungated-judge` | LLM judge | Qwen2.5 1.5B Instruct | 14 day trial, Enterprise |
+| Model | Kind | Status |
+| --- | --- | --- |
+| `rungated-guard-mini` | injection classifier | in training, will be free to download |
+| `rungated-embed-mini` | embedder | in training, will be free to download |
 
-```bash
-rungated models list
-```
+Neither is published yet. `rungated models list` always shows what can be downloaded today. The other models it lists are planned and cannot be used yet.
 
-## Three ways to run them
+## Two ways to run them
 
 <div class="grid cards" markdown>
 
 *   :material-laptop:{ .lg } **On your machine**
 
-    Free models, downloaded once, nothing leaves your network.
+    Free models, downloaded once, nothing leaves your network. Available when the first model is published.
 
     [:material-arrow-right: Open](local.md)
-
-*   :material-cloud-outline:{ .lg } **Hosted**
-
-    Every model, no ONNX install. Trials start on first use.
-
-    [:material-arrow-right: Open](hosted.md)
 
 *   :material-package-variant-closed:{ .lg } **Your own**
 
@@ -51,10 +37,6 @@ rungated models list
 
 </div>
 
-## When a trial ends
-
-The hosted API answers that the trial is over and the gateway switches to your local models on its own. Nothing breaks and no config change is needed. If you have no local model configured, the rules keep working and the model findings stop.
-
 ## Licence
 
-The models are free to run, including commercially. They may not be fine tuned, redistributed or offered as a hosted service. See the [Rungated Model License](https://github.com/amareshhebbar/rungated/blob/main/MODEL_LICENSE.md). Each base model keeps its own Apache 2.0 or MIT licence.
+Rungated models will be free to run, including commercially. They may not be fine tuned, redistributed or offered as a hosted service. See the [Rungated Model License](https://github.com/amareshhebbar/rungated/blob/main/MODEL_LICENSE.md). Each base model keeps its own Apache 2.0 or MIT licence.

@@ -43,7 +43,7 @@ cloud:
   ner: rungated-pii-small
 ```
 
-Local models need the ONNX build. Hosted models need `RUNGATED_CLOUD_API_KEY`. See [Models](../models/overview.md).
+Local models need the ONNX build. A model server needs `RUNGATED_CLOUD_API_KEY` and `RUNGATED_CLOUD_URL`. Local models get 500 ms per action unless you set `tier1.timeout_ms`. See [Models](../models/overview.md).
 
 ## Environment overrides
 
@@ -64,8 +64,9 @@ Local models need the ONNX build. Hosted models need `RUNGATED_CLOUD_API_KEY`. S
 | `RUNGATED_EGRESS_PARENT_PROXY`, `RUNGATED_EGRESS_INTERCEPT_TLS` | Egress proxy |
 | `RUNGATED_EMBED_MODEL` | Local embedder, turns `embed` on |
 | `RUNGATED_MODELS_DIR` | Where `rungated models pull` saves models |
-| `RUNGATED_CLOUD_API_KEY`, `RUNGATED_CLOUD_URL` | Hosted models |
-| `RUNGATED_CLOUD_CLASSIFIER`, `RUNGATED_CLOUD_NER`, `RUNGATED_CLOUD_EMBEDDER` | Which hosted models to use |
+| `RUNGATED_CLOUD_API_KEY`, `RUNGATED_CLOUD_URL` | [Model server](../models/hosted.md) |
+| `RUNGATED_CLOUD_CLASSIFIER`, `RUNGATED_CLOUD_NER`, `RUNGATED_CLOUD_EMBEDDER` | Which models to ask it for |
+| `RUNGATED_TELEMETRY` | `on` sends an [anonymous usage count](../security/data_handling.md#anonymous-usage-count), off by default |
 
 Provider API keys for upstreams stay on the gateway. Agents never see them.
 

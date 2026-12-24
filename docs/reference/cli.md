@@ -13,6 +13,8 @@ rungated <command>
   mcp-stdio --gateway URL --server NAME --agent ID (--key K | --token T) -- command args...
   tier1 bench --classifier F [--ner F] [--tokenizer F] ...
   bench gen|run
+  bench agentdojo --runs DIR [--pipeline P] [--rulebook none|seen|unseen] [--report F] [--md F]
+  init --id ID [--from-gateway URL | --from-events F]
   demo <mock-llm|poisoned-mcp|evil-web> [--listen ADDR]
   models list
   models pull ID [--dir D]
@@ -22,6 +24,8 @@ rungated <command>
   edition
 ```
 
-`models list` shows every model and how to get it. `models pull` downloads a free model and checks its SHA256. `models status` shows your hosted plan and how many trial days are left. `version` prints the version and `edition` prints `free` or `enterprise`.
+`models list` shows every model and whether it is available. `models pull` downloads a published model and checks its SHA256. `models status` asks the model server you set about your key.
+
+`bench agentdojo` replays recorded AgentDojo runs through the detectors and policy, with no model calls. See [Results](../results.md). `version` prints the version and `edition` prints `free` or `enterprise`.
 
 `validate` checks a manifest against the schema. `compile-policy` prints the Cedar policy that the manifest produces.

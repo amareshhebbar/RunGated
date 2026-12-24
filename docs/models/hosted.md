@@ -1,68 +1,30 @@
 ---
-description: Use every Rungated model through an API key, with no ONNX install.
+description: Score text with a model server you run yourself.
 ---
 
-# Hosted models
+# Model server
 
-The hosted API runs every model on our servers. The plain `rungated` binary is enough, no ONNX Runtime needed.
-
-## Access
-
-| Models | Free key |
-| --- | --- |
-| `rungated-embed-mini`, `rungated-guard-mini` | free forever, 120 requests a minute |
-| `rungated-embed-multi`, `rungated-guard-small`, `rungated-pii-small` | 30 days from your first request to that model |
-| `rungated-guard-large`, `rungated-pii-multi`, `rungated-judge` | 14 days from your first request to that model |
-
-Each trial starts on its own the first time you call that model, so you can try one model now and another next month. Paid keys have every model always on.
-
-Ask for a free key at hebbar.gvamaresh@gmail.com.
+There is no public hosted Rungated API today. The gateway can already talk to one, so if you run a server that speaks the same protocol you can point the gateway at it.
 
 ## Turn it on
 
 ```bash
-export RUNGATED_CLOUD_API_KEY=rk_your_key
+export RUNGATED_CLOUD_API_KEY=your_key
+export RUNGATED_CLOUD_URL=https://models.example.com
+export RUNGATED_CLOUD_CLASSIFIER=rungated-guard-small
 ```
 
-```yaml
-cloud:
-  classifier: rungated-guard-small
-  ner: rungated-pii-small
-  embedder: rungated-embed-multi
-```
-
-Leave out any line you do not want. Restart the gateway. The log shows `hosted models enabled`.
-
-## Check your trials
-
-```bash
-rungated models status
-```
-
-```
-plan free
-
-MODEL                  TIER       ACTIVE   DAYS LEFT
-rungated-embed-mini    free       true     unlimited
-rungated-guard-small   trial30    true     22
-rungated-guard-large   trial14    true     14
-```
-
-The gateway also logs a warning when a trial has three days or less left.
-
-## What we keep
-
-Nothing from your requests. The API keeps a hash of your key and, for each trial model, the time of your first request. Text is scored in memory and dropped.
+Restart the gateway. The log shows `hosted models enabled`. If a call is slower than `cloud.timeout_ms`, the gateway uses your local models for that action instead. If you have none, the rules keep working.
 
 ## Settings
 
 | Setting | Environment | Default |
 | --- | --- | --- |
-| `cloud.api_key` | `RUNGATED_CLOUD_API_KEY` | none |
-| `cloud.url` | `RUNGATED_CLOUD_URL` | `https://api.rungated.dev` |
+| `cloud.api_key` | `RUNGATED_CLOUD_API_KEY` | none, which keeps this feature off |
+| `cloud.url` | `RUNGATED_CLOUD_URL` | none |
 | `cloud.classifier` | `RUNGATED_CLOUD_CLASSIFIER` | none |
 | `cloud.ner` | `RUNGATED_CLOUD_NER` | none |
 | `cloud.embedder` | `RUNGATED_CLOUD_EMBEDDER` | none |
 | `cloud.timeout_ms` | | 400 |
 
-If a hosted call is slower than the timeout, the gateway uses your local models for that action instead.
+The text being scored is sent to the server you set. Leave this off where text must not leave your network.

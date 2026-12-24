@@ -33,6 +33,8 @@ open http://localhost:8080
 
 ## Start here
 
+On 6,290 recorded AgentDojo attack runs, attacks that reached their goal fell from 28.1% to 0.4%, with none of 2,756 clean runs interrupted. [Read what that does and does not prove](results.md).
+
 <div class="grid cards" markdown>
 
 *   :material-lightning-bolt:{ .lg } **Quickstart**
@@ -49,7 +51,7 @@ open http://localhost:8080
 
 *   :material-chip:{ .lg } **Models**
 
-    Free embedders forever, stronger models free to try.
+    Bring your own model. Free ones are in training.
 
     [:material-arrow-right: Open](models/overview.md)
 

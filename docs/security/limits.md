@@ -5,7 +5,8 @@ Be clear about what Rungated does and does not do.
 * It enforces the policy you declare and detects known attack patterns. It does not stop prompt injection in general.
 * It cannot protect an agent that bypasses it. Block direct network access so the gateway is the only route.
 * It does not judge whether an answer is true.
-* The built in benchmark corpus was written alongside the Tier 0 rules, so its recall is optimistic. Measure on your own traffic before you rely on it.
+* The built in benchmark corpus was written alongside the Tier 0 rules, and the AgentDojo templates were used to improve them, so both show better recall than new attacks will see. On attacks the rules were never tuned on, plain ones mostly get through the rules. See [Results](../results.md).
+* A tool result that holds many records raises only a small score while the agent reads it. It scores in full when the agent sends it out.
 * Tier 1 model quality depends on the model you train or supply.
 * HTTPS body inspection needs the Rungated CA installed in the agent.
 * The audit chain is tamper evident only if you store its head hash outside the system.

@@ -10,9 +10,11 @@ Install the latest release on Linux or macOS:
 curl -fsSL https://github.com/amareshhebbar/rungated/releases/latest/download/install.sh | sh
 ```
 
-Or build from source with Go 1.24 or newer:
+Or build from source with Go 1.25 or newer:
 
 ```bash
+git clone https://github.com/amareshhebbar/rungated
+cd rungated
 go build -o bin/rungated ./cmd/rungated
 ./bin/rungated version
 ```
@@ -22,6 +24,8 @@ Or use the container image:
 ```bash
 docker run --rm -p 8080:8080 -p 8081:8081 ghcr.io/amareshhebbar/rungated:latest serve --dev
 ```
+
+If you used the installer, type `rungated` where this page says `./bin/rungated`.
 
 ## 2. Start the gateway in development mode
 
@@ -76,17 +80,16 @@ client = OpenAI(
 
 Set `OPENAI_API_KEY` in the gateway's environment so it can reach the provider. Every response carries `X-Rungated-Verdict` and `X-Rungated-Score` headers.
 
-## 6. Add a model
+## 6. Write the rulebook
 
-Rules catch known patterns. Add a free model to catch paraphrased and translated attacks too:
+The rulebook is what stops the attacks that no detector recognises. Start from a template, or learn it from traffic you already sent through the gateway:
 
 ```bash
-export RUNGATED_CLOUD_API_KEY=rk_your_key
-export RUNGATED_CLOUD_EMBEDDER=rungated-embed-mini
-./bin/rungated serve --dev
+./bin/rungated init --id my-agent
+./bin/rungated init --id my-agent --from-gateway http://localhost:8080
 ```
 
-Or run it on your own machine, see [Models](models/overview.md).
+See [Learn the rulebook](guides/learn_rulebook.md). You can also add [your own model](models/your_own.md).
 
 ## Next
 

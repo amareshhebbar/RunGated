@@ -92,6 +92,7 @@ nav:
   - Home: index.md
   - Start:
       - Quickstart: quickstart.md
+      - Results: results.md
       - How it works: concepts.md
       - Free and Enterprise: editions.md
   - Guides:
@@ -110,7 +111,7 @@ nav:
   - Models:
       - Overview: models/overview.md
       - Run locally: models/local.md
-      - Hosted models: models/hosted.md
+      - Model server: models/hosted.md
       - Your own model: models/your_own.md
   - Operate:
       - Self hosting:

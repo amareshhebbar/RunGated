@@ -2,7 +2,7 @@
 
 ```bash
 helm install rungated deploy/helm/rungated \
-  --set image.tag=0.10.0
+  --set image.tag=0.11.0
 ```
 
 The chart runs as a non root user with a read only root filesystem. Values are documented in `deploy/helm/rungated/values.yaml`.

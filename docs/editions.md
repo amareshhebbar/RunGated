@@ -14,8 +14,7 @@ Rungated Free is open source under Apache 2.0 and has no limits on agents, reque
 | Agent rulebooks, Cedar policy, risk scoring | :material-check: | :material-check: |
 | Rule detection for secrets, PII, injection, exfiltration | :material-check: | :material-check: |
 | Your own ONNX models | :material-check: | :material-check: |
-| Free models | :material-check: | :material-check: |
-| Trial models | 30 or 14 days | always on |
+| Released Rungated models | :material-check: | :material-check: |
 | Console, approvals in the Console | :material-check: | :material-check: |
 | Automatic and manual containment | :material-check: | :material-check: |
 | Embedded store, Postgres | :material-check: | :material-check: |

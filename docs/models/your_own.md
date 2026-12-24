@@ -49,4 +49,4 @@ embed:
 rungated tier1 bench --classifier /models/my-guard/model.onnx --iters 200
 ```
 
-Keep p99 under the Tier 1 timeout (`tier1.timeout_ms`, default 40).
+Keep p99 under the Tier 1 timeout (`tier1.timeout_ms`, default 500 when a local model is on).

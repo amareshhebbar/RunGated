@@ -49,13 +49,13 @@ auth:
 
 ## LLM judge
 
-When the score lands in the hold band, the judge reads the action and the agent's purpose and can release a clearly safe action or keep it held. Point it at any OpenAI compatible endpoint, or at `rungated-judge` on the hosted API.
+When the score lands in the hold band, the judge reads the action and the agent's purpose and can release a clearly safe action or keep it held. Point it at any OpenAI compatible endpoint.
 
 ```yaml
 judge:
-  base_url: https://api.rungated.dev/v1
-  api_key: rk_your_key
-  model: rungated-judge
+  base_url: https://api.openai.com/v1
+  api_key: sk_your_key
+  model: gpt-4o-mini
 ```
 
 Turn it on per agent with `risk.judgeOnHold: true` in the rulebook.

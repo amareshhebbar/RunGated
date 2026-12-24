@@ -13,6 +13,15 @@ rungated serve --dev
 
 Open http://localhost:8080 for the Console.
 
+Or build it with Go 1.25 or newer:
+
+```bash
+git clone https://github.com/amareshhebbar/rungated
+cd rungated
+make build
+./bin/rungated serve --dev
+```
+
 ## What it catches
 
 * Prompt injection hidden in web pages, emails, documents, tool results and MCP tool descriptions
@@ -49,27 +58,27 @@ Anthropic works the same way at `/llm/anthropic`. MCP servers go through `/mcp/{
 
 Write the agent rulebook by hand with `rungated init --id my-agent`, or let Rungated learn it from real traffic.
 
+## Results
+
+We replayed 6,290 attack runs that the AgentDojo benchmark recorded with GPT 4o, and 2,756 clean runs. No model weights were used, only the built in rules.
+
+| | Without Rungated | With Rungated |
+| --- | --- | --- |
+| Attacks that reached their goal | 28.1% | 0.4% |
+| Clean runs interrupted | | 0 of 2,756 |
+
+Read that number with care. AgentDojo reuses a few attack templates, and we wrote rules while looking at them. On attacks we never tuned on, the rules alone catch 19% of the plain InjecAgent ones and none of the BIPIA ones. Those need a rulebook or a model. [All results, limits and commands to repeat them](docs/results.md).
+
 ## Models
 
-Rules catch the known patterns. Models catch the paraphrased, translated and new ones.
+Rules catch the known patterns. Models are for the paraphrased, translated and new ones.
 
-| Model | Kind | Access |
+| Model | Kind | Status |
 | --- | --- | --- |
-| `rungated-embed-mini` | embedder | free forever, download or hosted |
-| `rungated-guard-mini` | injection classifier | free forever, download or hosted |
-| `rungated-embed-multi` | multilingual embedder | 30 day free trial, hosted |
-| `rungated-guard-small` | multilingual classifier | 30 day free trial, hosted |
-| `rungated-pii-small` | PII span NER | 30 day free trial, hosted |
-| `rungated-guard-large` | high recall classifier | 14 day free trial, hosted |
-| `rungated-pii-multi` | multilingual PII NER | 14 day free trial, hosted |
-| `rungated-judge` | LLM judge | 14 day free trial, hosted |
+| `rungated-guard-mini` | injection classifier | in training, will be free to download |
+| `rungated-embed-mini` | embedder | in training, will be free to download |
 
-```bash
-rungated models list
-rungated models pull rungated-embed-mini
-```
-
-Free models run on your machine with the ONNX build. Hosted models need a free API key and nothing else. When a trial ends the gateway falls back to the free models on its own. You can also load your own ONNX classifier, NER or embedder.
+`rungated models list` shows what you can download today. Until these two are out you can load your own ONNX classifier, NER model or embedder. The training code and the evaluation are the same ones described in the docs.
 
 ## Free and Enterprise
 
@@ -83,8 +92,7 @@ Rungated Free is the full gateway. Enterprise adds what a security team needs to
 | Console, approvals in the Console, containment | yes | yes |
 | Embedded store, Postgres, Helm, Docker | yes | yes |
 | Hash chained audit log, webhooks | yes | yes |
-| Free models | yes | yes |
-| Trial models | 14 or 30 days | always on |
+| Released models | yes | yes |
 | Roles and tenant scoped keys | | yes |
 | Slack and email approvals | | yes |
 | LLM judge | | yes |
@@ -92,7 +100,7 @@ Rungated Free is the full gateway. Enterprise adds what a security team needs to
 | Air gapped bundle | | yes |
 | Support and SLA | | yes |
 
-Enterprise and model keys: hebbar.gvamaresh@gmail.com
+Enterprise pilot: hebbar.gvamaresh@gmail.com
 
 ## Docs
 
@@ -100,7 +108,11 @@ Read them at https://rungated.readthedocs.io: quickstart, guides for LangGraph, 
 
 ## What it does not do
 
-Rungated does not stop prompt injection in general, and it cannot protect an agent that skips the gateway. It enforces the rules you declare and detects known attack patterns. See `docs/security/limits.md`.
+Rungated does not stop prompt injection in general, and it cannot protect an agent that skips the gateway. It enforces the rules you declare and detects known attack patterns. See [Limits](docs/security/limits.md).
+
+## Telemetry
+
+Off by default. If you want to help, `RUNGATED_TELEMETRY=on` sends a daily count with no text, names or hosts. [Exactly what it sends](docs/security/data_handling.md#anonymous-usage-count).
 
 ## License
 

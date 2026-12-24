@@ -34,9 +34,35 @@ With `privacy.redactBeforeModel: true` and matching `redactClasses` or default s
 | Model providers | Always, for allowed LLM requests | Request text after redaction |
 | Webhooks, and in Enterprise ClickHouse, Slack, email | When configured | Event payloads. The same masking and truncation as stored events apply. Webhooks are signed with HMAC SHA 256 |
 | LLM judge, Enterprise | When enabled | The held action text |
-| Hosted models | When `cloud.api_key` is set | The text being scored. Scored in memory and not stored |
+| Model server | When `cloud.api_key` and `cloud.url` are set | The text being scored, sent to the server you chose |
 | S3, Enterprise | When snapshots are pointed at it | Forensic snapshots |
-| Anthropic, any telemetry | Never | The gateway makes no calls except those you configure. There is no phone home |
+| Us | Never, unless you turn on the anonymous usage count | See below. No text, names, hosts, keys or rules in any case |
+
+## Anonymous usage count
+
+Off by default. Turn it on with `RUNGATED_TELEMETRY=on` or:
+
+```yaml
+telemetry:
+  enabled: true
+```
+
+It helps us know whether anyone uses this. Ten minutes after start, and then once a day, the gateway sends this and nothing else:
+
+```json
+{
+  "install_id": "9f2c0f3e6b0d4a51b7c8d9e0f1a2b3c4",
+  "version": "0.11.0",
+  "edition": "free",
+  "os": "linux",
+  "arch": "amd64",
+  "decisions": "1000 to 9999",
+  "agents": "1 to 9",
+  "models": false
+}
+```
+
+The id is random and is kept in `data_dir/install_id`. Delete the file to get a new one. Decisions and agents are ranges, not exact counts, and cover the time since the gateway started. Like any web request, it reaches the server from your IP address, which we do not store in the table. A failed ping is ignored and never slows a decision. A build with no endpoint set sends nothing even when this is on. The code is `internal/telemetry/telemetry.go`, and the table it writes to is `deploy/telemetry/supabase.sql`. Set `telemetry.url` to send it to your own server.
 
 ## Audit trail
 
