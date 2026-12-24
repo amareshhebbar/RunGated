@@ -20,8 +20,8 @@ classifiers = [
 dependencies = ["httpx>=0.25"]
 
 [project.urls]
-Homepage = "https://rungated.com"
-Documentation = "https://docs.rungated.com"
+Homepage = "https://rungated.pages.dev"
+Documentation = "https://rungated.readthedocs.io"
 
 [project.optional-dependencies]
 openai = ["openai>=1.40"]
