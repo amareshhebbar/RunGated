@@ -18,14 +18,22 @@ mcpServers:
 
 ## stdio MCP servers
 
-Wrap the command with `mcp-stdio`:
+First add the server to the agent manifest. Without this, the gateway answers 404.
+
+```yaml
+mcpServers:
+  - name: finance-mcp
+    command: ["node", "./finance-server.js"]
+```
+
+Then wrap the command with `mcp-stdio`:
 
 ```bash
 rungated mcp-stdio --gateway http://localhost:8080 --server finance-mcp \
   --agent finance-agent --key "$RUNGATED_AGENT_KEY" -- node ./finance-server.js
 ```
 
-The wrapper speaks stdio to your agent and passes each message through the gateway.
+The wrapper starts the command you put after `--` and passes each message through the gateway. For a full example with a desktop app, see [Desktop MCP apps](../guides/desktop_mcp.md).
 
 ## Tool pinning
 

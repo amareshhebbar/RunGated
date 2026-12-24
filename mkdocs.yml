@@ -5,7 +5,7 @@ repo_url: https://github.com/amareshhebbar/RunGated
 repo_name: amareshhebbar/RunGated
 edit_uri: edit/main/docs/
 docs_dir: docs
-site_dir: site
+site_dir: site-public
 strict: true
 copyright: Rungated is open source under Apache 2.0
 
@@ -16,9 +16,7 @@ theme:
   favicon: assets/favicon.svg
   icon:
     repo: fontawesome/brands/github
-  font:
-    text: Inter
-    code: JetBrains Mono
+  font: false
   palette:
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
@@ -101,6 +99,8 @@ nav:
           - OpenAI Agents SDK: guides/openai_agents.md
           - Vercel AI SDK: guides/vercel_ai_sdk.md
           - Learn the rulebook: guides/learn_rulebook.md
+      - On your own computer:
+          - Desktop MCP apps: guides/desktop_mcp.md
       - Connect:
           - LLM proxy: connect/llm_proxy.md
           - MCP proxy: connect/mcp.md

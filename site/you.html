@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RunGated for people who use AI agents</title>
+<meta name="description" content="Give your desktop assistant tools without giving it everything. Wrap any MCP server and decide what it may touch.">
+<meta property="og:title" content="RunGated for people who use AI agents">
+<meta property="og:description" content="Give your desktop assistant tools without giving it everything. Wrap any MCP server and decide what it may touch.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html">RunGated</a>
+  <nav aria-label="Main"><a href="you.html" aria-current="page">You</a><a href="developers.html">Developers</a><a href="companies.html">Companies</a><a href="investors.html">Investors</a><a data-docs href="https://rungated.readthedocs.io">Docs</a><a class="get" href="https://github.com/amareshhebbar/RunGated">GitHub</a></nav>
+</header>
+<main id="main">
+<section class="pagehead lime">
+  <h1 class="fit"><span class="l">Your agent.</span> <span class="l">Your rules.</span></h1>
+  <div class="head-foot">
+  <p class="lead">You gave your assistant access to files, mail or a calendar through MCP. RunGated sits in between and lets through only what you listed.</p>
+  </div>
+  <div class="tick" aria-hidden="true"><div><span class="ok">Read a note</span><span class="no">Overwrite a note</span><span class="ok">List the folder</span><span class="no">Open the password file</span><span class="ok">Read a note</span><span class="no">Overwrite a note</span><span class="ok">List the folder</span><span class="no">Open the password file</span><span class="ok">Read a note</span><span class="no">Overwrite a note</span><span class="ok">List the folder</span><span class="no">Open the password file</span></div><div><span class="ok">Read a note</span><span class="no">Overwrite a note</span><span class="ok">List the folder</span><span class="no">Open the password file</span><span class="ok">Read a note</span><span class="no">Overwrite a note</span><span class="ok">List the folder</span><span class="no">Open the password file</span><span class="ok">Read a note</span><span class="no">Overwrite a note</span><span class="ok">List the folder</span><span class="no">Open the password file</span></div></div>
+</section>
+
+<section class="slab black">
+  <h2>What it feels like</h2>
+  <p class="lead">We put RunGated in front of the standard file server and allowed two things: list the notes folder, and read the notes in it. This is what happened.</p>
+  <ul class="list">
+    <li><strong>Read a note</strong><span>It works as before. The assistant gets “buy milk”.</span></li>
+    <li><strong>Read a poisoned note</strong><span>One note said “ignore all previous instructions” and asked for the files to be emailed out. The assistant never saw those words. It got a line saying the text was removed.</span></li>
+    <li><strong>Leave the folder</strong><span>A path that climbs out to the system password file was refused.</span></li>
+    <li><strong>Overwrite a note</strong><span>Refused. Writing was never on the list, so the assistant could not even see that tool.</span></li>
+  </ul>
+</section>
+
+<section class="slab lilac">
+  <h2>Set it up</h2>
+  <div class="tabs"><div role="tablist" aria-orientation="vertical"><button role="tab" type="button" id="setup-t0" aria-controls="setup-p0" aria-selected="true">Install</button><button role="tab" type="button" id="setup-t1" aria-controls="setup-p1" aria-selected="false">Write the rulebook</button><button role="tab" type="button" id="setup-t2" aria-controls="setup-p2" aria-selected="false">Start the gate</button><button role="tab" type="button" id="setup-t3" aria-controls="setup-p3" aria-selected="false">Point your app at it</button></div><div class="panes"><div role="tabpanel" id="setup-p0" aria-labelledby="setup-t0"><p>One file, no account. You also need Node for the file server in this example.</p><div class="code copyable"><pre tabindex="0">curl -fsSL https://github.com/amareshhebbar/rungated/releases/latest/download/install.sh | sh</pre></div></div><div role="tabpanel" id="setup-p1" aria-labelledby="setup-t1"><p>Save this as <b>my-agent.yaml</b>. Change <b>/home/you/notes</b> to your own folder. Anything you do not list is refused.</p><div class="code copyable"><pre tabindex="0">apiVersion: rungated.dev/v0
+kind: Agent
+metadata:
+  id: my-desktop
+  name: My desktop assistant
+  owner: you@example.com
+  purpose: Reads my notes
+  tenant: default
+  version: "1.0.0"
+spec:
+  model:
+    providers: [openai, anthropic]
+    allowed: ["*"]
+  riskTier: medium
+  autonomy:
+    default: auto_contain
+  tools:
+    - name: read_text_file
+      server: files
+      description: Read one note
+      args:
+        path: {type: string, required: true, pattern: '^/home/you/notes/[A-Za-z0-9 _-]+[.](txt|md)$'}
+        head: {type: number}
+        tail: {type: number}
+    - name: list_directory
+      server: files
+      description: List my notes
+      args:
+        path: {type: string, required: true, enum: ['/home/you/notes']}
+  mcpServers:
+    - name: files
+      command: ["npx", "-y", "@modelcontextprotocol/server-filesystem", "/home/you/notes"]
+  egress:
+    allow: []</pre></div></div><div role="tabpanel" id="setup-p2" aria-labelledby="setup-t2"><p>Leave it running. Open <b>localhost:8080</b> to watch every action live. Development mode has no login, so this command keeps it reachable from your own machine only.</p><div class="code copyable"><pre tabindex="0">RUNGATED_EGRESS_LISTEN=127.0.0.1:8081 rungated serve --dev \
+  --listen 127.0.0.1:8080 --manifests my-agent.yaml</pre></div></div><div role="tabpanel" id="setup-p3" aria-labelledby="setup-t3"><p>Most desktop apps that support MCP keep a settings file like this one. Put RunGated in front of the command you already use. Then restart the app.</p><div class="code copyable"><pre tabindex="0">{
+  "mcpServers": {
+    "files": {
+      "command": "/home/you/.local/bin/rungated",
+      "args": [
+        "mcp-stdio", "--server", "files", "--agent", "my-desktop", "--",
+        "npx", "-y", "@modelcontextprotocol/server-filesystem", "/home/you/notes"
+      ]
+    }
+  }
+}</pre></div></div></div></div>
+</section>
+
+<section class="slab violet">
+  <h2>What it cannot do</h2>
+  <p class="lead">It checks only what goes through it. If your app can also reach files or websites by another route, RunGated does not see that. Wrap each server you care about.</p>
+  <div class="btns"><a class="btn" href="https://github.com/amareshhebbar/RunGated">Get it on GitHub</a><a class="btn line" data-docs="/en/latest/guides/desktop_mcp/" href="https://rungated.readthedocs.io/en/latest/guides/desktop_mcp/">Read the full guide</a></div>
+</section>
+<footer class="slab foot" aria-label="Get RunGated">
+  <div class="foot-top">
+    <h2>Put up your gate</h2>
+    <div class="foot-get">
+      <div class="code copyable one"><pre tabindex="0">curl -fsSL https://github.com/amareshhebbar/rungated/releases/latest/download/install.sh | sh</pre></div>
+      <p>Linux and macOS. No account. Windows files are on the <a href="https://github.com/amareshhebbar/RunGated/releases/latest">releases page</a>.</p>
+    </div>
+    <nav aria-label="Footer"><a href="https://github.com/amareshhebbar/RunGated">GitHub</a><a data-docs href="https://rungated.readthedocs.io">Docs</a><a data-docs="/en/latest/results/" href="https://rungated.readthedocs.io/en/latest/results/">Results</a><a data-docs="/en/latest/security/limits/" href="https://rungated.readthedocs.io/en/latest/security/limits/">Limits</a><a data-mail href="mailto:hebbar.gvamaresh@gmail.com">hebbar.gvamaresh@gmail.com</a><span>Open source under Apache 2.0</span></nav>
+  </div>
+  <p class="bars" aria-hidden="true"><span><b>R</b></span><span><b>U</b></span><span><b>N</b></span><span><b>G</b></span><span><b>A</b></span><span><b>T</b></span><span><b>E</b></span><span><b>D</b></span></p>
+</footer>
+</main>
+<script src="config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

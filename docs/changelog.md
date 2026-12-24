@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+New guide for desktop MCP apps. The MCP page now says that a stdio server must be declared in the manifest. New look for the docs and the website.
+
 ## 0.11.0
 
 Fewer false alarms. Reading a list of records no longer holds an agent, several items of the same kind of personal data no longer add up to a block, and harmless phrases such as "ignore the previous message" no longer count as an attack. In a replay of 2,756 clean AgentDojo runs, none is interrupted. Before, one in four was.

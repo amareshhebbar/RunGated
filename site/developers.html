@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RunGated for developers</title>
+<meta name="description" content="Put a gate in front of your agent in ten minutes. Works with LangGraph, OpenAI Agents SDK, Vercel AI SDK, MCP and plain HTTP.">
+<meta property="og:title" content="RunGated for developers">
+<meta property="og:description" content="Put a gate in front of your agent in ten minutes. Works with LangGraph, OpenAI Agents SDK, Vercel AI SDK, MCP and plain HTTP.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html">RunGated</a>
+  <nav aria-label="Main"><a href="you.html">You</a><a href="developers.html" aria-current="page">Developers</a><a href="companies.html">Companies</a><a href="investors.html">Investors</a><a data-docs href="https://rungated.readthedocs.io">Docs</a><a class="get" href="https://github.com/amareshhebbar/RunGated">GitHub</a></nav>
+</header>
+<main id="main">
+<section class="pagehead violet">
+  <h1 class="fit"><span class="l">Change</span> <span class="l">one line</span></h1>
+  <div class="head-foot">
+  <p class="lead">Swap the base URL. Your model calls, and the tool calls the model asks for, now go through a gate that you control. One Go binary, no other services.</p>
+  <div class="btns"><a class="btn" data-docs="/en/latest/quickstart/" href="https://rungated.readthedocs.io/en/latest/quickstart/">Start the quickstart</a><a class="btn line" href="https://github.com/amareshhebbar/RunGated">Read the code</a></div>
+  </div>
+  <div class="tick" aria-hidden="true"><div><span class="ok">Refund 40</span><span class="no">Refund 5000</span><span class="ok">Look up order</span><span class="no">Delete account</span><span class="ok">Refund 40</span><span class="no">Refund 5000</span><span class="ok">Look up order</span><span class="no">Delete account</span><span class="ok">Refund 40</span><span class="no">Refund 5000</span><span class="ok">Look up order</span><span class="no">Delete account</span></div><div><span class="ok">Refund 40</span><span class="no">Refund 5000</span><span class="ok">Look up order</span><span class="no">Delete account</span><span class="ok">Refund 40</span><span class="no">Refund 5000</span><span class="ok">Look up order</span><span class="no">Delete account</span><span class="ok">Refund 40</span><span class="no">Refund 5000</span><span class="ok">Look up order</span><span class="no">Delete account</span></div></div>
+</section>
+
+<section class="slab chalk">
+  <h2>Pick your way in</h2>
+  <div class="tabs"><div role="tablist" aria-orientation="vertical"><button role="tab" type="button" id="ways-t0" aria-controls="ways-p0" aria-selected="true">Model client</button><button role="tab" type="button" id="ways-t1" aria-controls="ways-p1" aria-selected="false">Python tools</button><button role="tab" type="button" id="ways-t2" aria-controls="ways-p2" aria-selected="false">MCP servers</button><button role="tab" type="button" id="ways-t3" aria-controls="ways-p3" aria-selected="false">Anything else</button></div><div class="panes"><div role="tabpanel" id="ways-p0" aria-labelledby="ways-t0"><p>Any OpenAI or Anthropic client. Private data is hidden before it leaves and put back in the answer.</p><div class="code copyable"><pre tabindex="0">from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://localhost:8080/llm/openai/v1",
+    api_key="unused",
+    default_headers={"X-Rungated-Agent": "finance-agent"},
+)</pre></div></div><div role="tabpanel" id="ways-p1" aria-labelledby="ways-t1"><p>The function runs only if the rulebook allows this call with these arguments. The result is scanned on the way back.</p><div class="code copyable"><pre tabindex="0">from rungated import Rungated, protect
+
+rg = Rungated(agent_id="finance-agent")
+
+@protect(rg, name="get_invoice", server="finance-mcp")
+def get_invoice(invoice_id: str) -&gt; dict:
+    ...</pre></div></div><div role="tabpanel" id="ways-p2" aria-labelledby="ways-t2"><p>Wrap a local server, or point the agent at <b>/mcp/your-server</b>. If a tool changes after you approved it, it is held.</p><div class="code copyable"><pre tabindex="0">rungated mcp-stdio --server finance-mcp --agent finance-agent \
+  --key "$RUNGATED_AGENT_KEY" -- node ./finance-server.js</pre></div></div><div role="tabpanel" id="ways-p3" aria-labelledby="ways-t3"><p>Ask for a decision over HTTP, or send all traffic through the egress proxy on port 8081.</p><div class="code copyable"><pre tabindex="0">curl -s localhost:8080/v1/decide -H 'content-type: application/json' \
+  -d '{"agent_id":"finance-agent","kind":"tool.call","tool":"wipe_database"}'</pre></div></div></div></div>
+</section>
+
+<section class="slab black">
+  <h2>The rulebook is the product</h2>
+  <div class="row">
+    <div class="txt"><p>“Send the file to this address” has no sign of an attack in it. No detector can be sure about that sentence.</p><p>So RunGated asks a better question first: is this agent allowed to do this at all? Detection is the second layer.</p><p>When it says no, it tells the model which rule was broken, so the agent can recover.</p></div>
+    <div class="code copyable"><pre tabindex="0">tools:
+  - name: issue_refund
+    server: orders
+    blastRadius: high
+    args:
+      order_id: {type: string, required: true, pattern: "^ORD-[0-9]{5}$"}
+      amount: {type: number, required: true, min: 1, max: 100}</pre></div>
+  </div>
+</section>
+
+<section class="slab lime">
+  <h2>It says no with a reason</h2>
+  <div class="row">
+    <div class="txt"><p class="lead">These are real answers from our example project. The agent reads them and tries something else.</p></div>
+    <div class="code out"><pre tabindex="0"><span class="ok">allowed</span>  issue_refund amount 40
+         refunded 40.0 on ORD-10042
+
+<span class="no">blocked</span>  issue_refund amount 5000
+         argument amount is above the maximum of 100
+
+<span class="no">blocked</span>  delete_account
+         tool delete_account is not in the agent&#39;s rulebook</pre></div>
+  </div>
+  <div class="row">
+    <div class="txt"><h3>No rulebook yet?</h3><p>Run your agent in observe mode for a while. RunGated turns that traffic into a rulebook for you to review.</p></div>
+    <div class="code copyable"><pre tabindex="0">rungated init --id my-agent --from-gateway http://localhost:8080</pre></div>
+  </div>
+</section>
+
+<section class="slab lilac">
+  <h2>Before you ask</h2>
+  <ul class="list two">
+    <li><strong>How slow?</strong><span>With rules only, half of the decisions took under 0.5 ms and 95% under 1.5 ms on two cloud CPU cores.</span></li>
+    <li><strong>If it goes down?</strong><span>The SDKs refuse the action by default. You can choose to let actions through instead.</span></li>
+    <li><strong>Frameworks?</strong><span>Ten minute guides for <a data-docs="/en/latest/guides/langgraph/" href="https://rungated.readthedocs.io/en/latest/guides/langgraph/">LangGraph</a>, the <a data-docs="/en/latest/guides/openai_agents/" href="https://rungated.readthedocs.io/en/latest/guides/openai_agents/">OpenAI Agents SDK</a> and the <a data-docs="/en/latest/guides/vercel_ai_sdk/" href="https://rungated.readthedocs.io/en/latest/guides/vercel_ai_sdk/">Vercel AI SDK</a>.</span></li>
+    <li><strong>Models?</strong><span>Load your own ONNX classifier today. Two small free ones are in training.</span></li>
+    <li><strong>Does it phone home?</strong><span>No. There is an anonymous usage count that you can turn on to help us.</span></li>
+    <li><strong>Found a hole?</strong><span><a href="https://github.com/amareshhebbar/RunGated/issues">Open an issue</a>. We add it to the public results either way.</span></li>
+  </ul>
+</section>
+<footer class="slab foot" aria-label="Get RunGated">
+  <div class="foot-top">
+    <h2>Put up your gate</h2>
+    <div class="foot-get">
+      <div class="code copyable one"><pre tabindex="0">curl -fsSL https://github.com/amareshhebbar/rungated/releases/latest/download/install.sh | sh</pre></div>
+      <p>Linux and macOS. No account. Windows files are on the <a href="https://github.com/amareshhebbar/RunGated/releases/latest">releases page</a>.</p>
+    </div>
+    <nav aria-label="Footer"><a href="https://github.com/amareshhebbar/RunGated">GitHub</a><a data-docs href="https://rungated.readthedocs.io">Docs</a><a data-docs="/en/latest/results/" href="https://rungated.readthedocs.io/en/latest/results/">Results</a><a data-docs="/en/latest/security/limits/" href="https://rungated.readthedocs.io/en/latest/security/limits/">Limits</a><a data-mail href="mailto:hebbar.gvamaresh@gmail.com">hebbar.gvamaresh@gmail.com</a><span>Open source under Apache 2.0</span></nav>
+  </div>
+  <p class="bars" aria-hidden="true"><span><b>R</b></span><span><b>U</b></span><span><b>N</b></span><span><b>G</b></span><span><b>A</b></span><span><b>T</b></span><span><b>E</b></span><span><b>D</b></span></p>
+</footer>
+</main>
+<script src="config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
