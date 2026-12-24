@@ -279,6 +279,29 @@ func (m *MaxClassifier) Classify(ctx context.Context, texts []string) ([]float64
 	return out, nil
 }
 
+type Calibrated struct {
+	C         Classifier
+	Threshold float64
+}
+
+func (c *Calibrated) Name() string { return c.C.Name() }
+
+func (c *Calibrated) Classify(ctx context.Context, texts []string) ([]float64, error) {
+	p, err := c.C.Classify(ctx, texts)
+	if err != nil || c.Threshold <= 0 || c.Threshold >= 1 {
+		return p, err
+	}
+	out := make([]float64, len(p))
+	for i, v := range p {
+		if v < c.Threshold {
+			out[i] = 0.5 * v / c.Threshold
+		} else {
+			out[i] = 0.5 + 0.5*(v-c.Threshold)/(1-c.Threshold)
+		}
+	}
+	return out, nil
+}
+
 type QuietClassifier struct {
 	C     Classifier
 	Quiet func(error) bool

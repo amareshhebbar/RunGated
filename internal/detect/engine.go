@@ -85,6 +85,25 @@ func scansInjection(a *core.Action, src core.Source) bool {
 	return false
 }
 
+const inboundBulkSeverity = 0.1
+
+func inboundBulk(a *core.Action, src core.Source, fs []core.Finding) []core.Finding {
+	inbound := a.Kind == core.KindToolResult || a.Kind == core.KindMCPResource || a.Kind == core.KindEgressResponse
+	if a.Kind == core.KindLLMRequest {
+		inbound = src == core.SourceToolResult || src == core.SourceRAG || src == core.SourceFile || src == core.SourceWeb
+	}
+	if !inbound {
+		return fs
+	}
+	for i := range fs {
+		if fs[i].DataClass == "data.bulk_records" {
+			fs[i].Severity = inboundBulkSeverity
+			fs[i].Message = "the agent read a payload with many personal records"
+		}
+	}
+	return fs
+}
+
 func scansData(a *core.Action, src core.Source) bool {
 	switch a.Kind {
 	case core.KindLLMRequest:
@@ -118,7 +137,7 @@ func (e *Engine) Run(ctx context.Context, a *core.Action, m *manifest.Manifest) 
 		text := e.scanText(p.Text)
 		if scansData(a, p.Source) {
 			res.Findings = append(res.Findings, e.Secrets.Scan(i, text)...)
-			res.Findings = append(res.Findings, e.PII.Scan(i, text)...)
+			res.Findings = append(res.Findings, inboundBulk(a, p.Source, e.PII.Scan(i, text))...)
 			if e.NER != nil && (a.Kind == core.KindLLMRequest || a.Kind == core.KindToolCall || a.Kind == core.KindEgressRequest) && p.Source != core.SourceAssistant && p.Source != core.SourceSystem {
 				nerParts = append(nerParts, i)
 			}

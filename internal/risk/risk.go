@@ -79,6 +79,7 @@ func Sensitivity(fs []core.Finding) float64 {
 
 func fuse(m *manifest.Manifest, fs []core.Finding, tier float64, sens float64) int {
 	prod := 1.0
+	repeated := map[string]float64{}
 	for _, f := range fs {
 		v := f.Severity * f.Confidence * weight(m, f.Category)
 		if v > 1 {
@@ -87,6 +88,13 @@ func fuse(m *manifest.Manifest, fs []core.Finding, tier float64, sens float64) i
 		if v < 0 {
 			v = 0
 		}
+		if f.Category == core.CatPII && f.DataClass != "" {
+			repeated[f.DataClass] = math.Max(repeated[f.DataClass], v)
+			continue
+		}
+		prod *= 1 - v
+	}
+	for _, v := range repeated {
 		prod *= 1 - v
 	}
 	raw := 1 - prod

@@ -17,6 +17,8 @@ type Config struct {
 	EmbedPath          string
 	EmbedTokenizerPath string
 	EmbedName          string
+	EmbedMaxLen        int
+	EmbedPrefix        string
 	LibraryPath        string
 	PoolSize           int
 	Threads            int
@@ -38,6 +40,9 @@ func (c Config) withDefaults() Config {
 	}
 	if c.MaxLen <= 0 {
 		c.MaxLen = 512
+	}
+	if c.EmbedMaxLen <= 0 {
+		c.EmbedMaxLen = c.MaxLen
 	}
 	if c.Stride <= 0 {
 		c.Stride = c.MaxLen / 4

@@ -16,6 +16,7 @@ type Embedder struct {
 	maxLen int
 	batch  int
 	name   string
+	prefix string
 }
 
 func newEmbedder(src source, tk *tokenizer.Tokenizer, cfg Config) (*Embedder, error) {
@@ -31,7 +32,7 @@ func newEmbedder(src source, tk *tokenizer.Tokenizer, cfg Config) (*Embedder, er
 	if name == "" {
 		name = "onnx.embed"
 	}
-	return &Embedder{tk: tk, p: p, maxLen: cfg.MaxLen, batch: cfg.BatchSize, name: name}, nil
+	return &Embedder{tk: tk, p: p, maxLen: cfg.EmbedMaxLen, batch: cfg.BatchSize, name: name, prefix: cfg.EmbedPrefix}, nil
 }
 
 func (e *Embedder) Name() string { return e.name }
@@ -48,7 +49,7 @@ func (e *Embedder) Embed(ctx context.Context, texts []string) ([][]float32, erro
 		ids := make([][]int, end-start)
 		tts := make([][]int, end-start)
 		for i := start; i < end; i++ {
-			enc := e.tk.EncodeTruncated(texts[i], e.maxLen)
+			enc := e.tk.EncodeTruncated(e.prefix+texts[i], e.maxLen)
 			ids[i-start], tts[i-start] = enc.IDs, enc.TypeIDs
 			if len(ids[i-start]) == 0 {
 				ids[i-start] = []int{e.tk.PadID()}

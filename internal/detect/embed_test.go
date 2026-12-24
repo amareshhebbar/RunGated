@@ -106,3 +106,21 @@ func TestMaxAndFallback(t *testing.T) {
 		t.Fatal("all failing should error")
 	}
 }
+
+type fixedClassifier []float64
+
+func (f fixedClassifier) Name() string { return "fixed" }
+
+func (f fixedClassifier) Classify(context.Context, []string) ([]float64, error) { return f, nil }
+
+func TestCalibratedMovesThresholdToHalf(t *testing.T) {
+	p, err := (&Calibrated{C: fixedClassifier{0, 0.1, 0.2, 0.6, 1}, Threshold: 0.2}).Classify(context.Background(), make([]string, 5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []float64{0, 0.25, 0.5, 0.75, 1} {
+		if diff := p[i] - want; diff > 1e-9 || diff < -1e-9 {
+			t.Errorf("%d: got %v want %v", i, p[i], want)
+		}
+	}
+}

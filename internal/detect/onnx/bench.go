@@ -141,7 +141,7 @@ func Bench(ctx context.Context, cfg Config, iters int, w io.Writer) error {
 			fmt.Fprintf(w, "  %5d  %7s  %7s  %7s\n", words, ms(percentile(d, .5)), ms(percentile(d, .95)), ms(percentile(d, .99)))
 		}
 	}
-	fmt.Fprintln(w, "\nThe gateway Tier 1 budget is tier1.timeout_ms (default 40). Calls slower than that degrade to Tier 0 plus a recorded error.")
+	fmt.Fprintln(w, "\nThe gateway Tier 1 budget is tier1.timeout_ms (default 500 with a local model). Calls slower than that degrade to Tier 0 plus a recorded error.")
 	return nil
 }
 
