@@ -1,6 +1,6 @@
 {
   "name": "@rungated/sdk",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "TypeScript SDK for the Rungated runtime AI agent firewall",
   "license": "Apache-2.0",
   "type": "module",

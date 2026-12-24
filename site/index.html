@@ -180,8 +180,9 @@ footer nav { display: flex; gap: 20px; }
     <a class="mark" href="#"><img src="favicon.svg" alt="">Rungated</a>
     <nav class="links">
       <a class="hide-sm" href="#how">How it works</a>
-      <a class="hide-sm" data-docs href="https://docs.rungated.com">Docs</a>
-      <a class="btn quiet" data-book href="https://cal.com/rungated/demo">Book a demo</a>
+      <a class="hide-sm" href="https://rungated.readthedocs.io/en/latest/results/">Results</a>
+      <a class="hide-sm" data-docs href="https://rungated.readthedocs.io">Docs</a>
+      <a class="btn quiet" data-book href="mailto:hebbar.gvamaresh@gmail.com?subject=Rungated%20demo">Book a demo</a>
     </nav>
   </header>
 
@@ -191,8 +192,8 @@ footer nav { display: flex; gap: 20px; }
         <h1>A security checkpoint for AI agents</h1>
         <p class="lede">Rungated checks every action your agents take, stops the dangerous ones and keeps a record you can prove.</p>
         <div class="actions">
-          <a class="btn" data-book href="https://cal.com/rungated/demo">Book a 20 minute demo</a>
-          <a class="btn quiet" href="#demo">Watch the attack demo</a>
+          <a class="btn" href="https://github.com/amareshhebbar/rungated">Get it free on GitHub</a>
+          <a class="btn quiet" href="#demo">See the attack demo</a>
         </div>
       </div>
       <div class="ledger" aria-label="Example of agent actions checked by Rungated">
@@ -220,6 +221,16 @@ Legitimate task (invoice lookup) through Rungated: <span class="ok">works</span>
       </div>
     </section>
 
+    <section id="results">
+      <h2>Tested on public attacks, misses included</h2>
+      <p class="sub">We replayed 6,290 recorded agent attacks and 2,756 clean runs from the AgentDojo benchmark. Rules only, no model.</p>
+      <div class="three">
+        <div><h3>28.1% to 0.4%</h3><p>Attacks that reached their goal, before and after Rungated. We looked at these attack templates while writing rules.</p></div>
+        <div><h3>0 of 2,756</h3><p>Clean runs interrupted.</p></div>
+        <div><h3>19%</h3><p>Plainly worded attacks caught on a set we never tuned on. This is why each agent gets a rulebook. <a href="https://rungated.readthedocs.io/en/latest/results/">Read every result</a>.</p></div>
+      </div>
+    </section>
+
     <section>
       <h2>What your security team gets</h2>
       <p class="sub">Agents become something a security team can approve, the same way they approve a new employee's access.</p>
@@ -241,7 +252,7 @@ Legitimate task (invoice lookup) through Rungated: <span class="ok">works</span>
 
     <section id="how">
       <h2>One checkpoint between your agents and everything they touch</h2>
-      <p class="sub">Model calls, tool calls and web traffic pass through the same decision engine and the same audit trail. Basic checks take under a millisecond.</p>
+      <p class="sub">Model calls, tool calls and web traffic pass through the same decision engine and the same audit trail. Half of the checks take under half a millisecond.</p>
       <div class="flow">
         <svg viewBox="0 0 960 300" role="img" aria-label="Agents send model calls, tool calls and web requests through Rungated, which allows, redacts, holds or blocks each one before it reaches models, tools and the internet">
           <g fill="none" stroke="var(--line)" stroke-width="2">
@@ -271,7 +282,7 @@ Legitimate task (invoice lookup) through Rungated: <span class="ok">works</span>
       <ol class="steps">
         <li><h3>Write the rulebook</h3><p>One short file per agent: allowed tools, data that must never leave, what needs approval.</p></li>
         <li><h3>Point the agent at Rungated</h3><p>Usually one line: the model base URL becomes <code>/llm/openai/v1</code> on your gateway.</p></li>
-        <li><h3>Watch, then enforce</h3><p>Start in observe mode to see what it would stop, then turn on blocking and approvals in Slack.</p></li>
+        <li><h3>Watch, then enforce</h3><p>Start in observe mode to see what it would stop, then turn on blocking and approvals.</p></li>
       </ol>
     </section>
 
@@ -287,7 +298,7 @@ Legitimate task (invoice lookup) through Rungated: <span class="ok">works</span>
         <ul class="facts">
           <li><b>Where it runs</b><span>In your cloud, your Kubernetes cluster, or fully offline. Your data never comes to us.</span></li>
           <li><b>If it goes down</b><span>Fails closed by default, so nothing risky slips through. Your choice per agent.</span></li>
-          <li><b>Human approval</b><span>Held actions appear in Slack with Approve and Deny buttons.</span></li>
+          <li><b>Human approval</b><span>Held actions wait in the Console with Approve and Deny buttons. Slack is part of Enterprise.</span></li>
           <li><b>What it will not do</b><span>It does not stop every possible prompt injection. It enforces your rules and catches known attack patterns, and we say so.</span></li>
         </ul>
       </div>
@@ -299,7 +310,7 @@ Legitimate task (invoice lookup) through Rungated: <span class="ok">works</span>
           <h2>Free 30 day pilot</h2>
           <p>We write the rulebook for one of your production agents, run Rungated in observe mode for a week, and show you what it would have stopped. Then you decide.</p>
           <p>Looking for three design partners in fintech, health and customer support.</p>
-          <div class="actions" style="margin-top:24px"><a class="btn" data-book href="https://cal.com/rungated/demo">Book a 20 minute demo</a></div>
+          <div class="actions" style="margin-top:24px"><a class="btn" data-book href="mailto:hebbar.gvamaresh@gmail.com?subject=Rungated%20demo">Book a 20 minute demo</a></div>
         </div>
         <form class="wait" id="wait" method="post">
           <label for="email">Not ready for a call? Get the launch note.</label>
@@ -315,7 +326,7 @@ Legitimate task (invoice lookup) through Rungated: <span class="ok">works</span>
 
   <footer>
     <span>Rungated, Bengaluru</span>
-    <nav><a data-docs href="https://docs.rungated.com">Docs</a><a data-mail href="mailto:hello@rungated.com">hello@rungated.com</a></nav>
+    <nav><a data-docs href="https://rungated.readthedocs.io">Docs</a><a data-mail href="mailto:hebbar.gvamaresh@gmail.com">hebbar.gvamaresh@gmail.com</a></nav>
   </footer>
 </div>
 <script src="config.js"></script>
@@ -335,13 +346,13 @@ Legitimate task (invoice lookup) through Rungated: <span class="ok">works</span>
     e.preventDefault();
     var email = form.email.value.trim();
     if (!c.formAction) {
-      window.location.href = "mailto:" + (c.contactEmail || "hello@rungated.com") + "?subject=" + encodeURIComponent("Rungated launch note") + "&body=" + encodeURIComponent("Please add " + email);
+      window.location.href = "mailto:" + (c.contactEmail || "hebbar.gvamaresh@gmail.com") + "?subject=" + encodeURIComponent("Rungated launch note") + "&body=" + encodeURIComponent("Please add " + email);
       return;
     }
     note.textContent = "Sending";
     fetch(c.formAction, { method: "POST", headers: { "Accept": "application/json" }, body: new FormData(form) })
       .then(function (r) { if (!r.ok) throw new Error(); note.textContent = "Added. We will write once, when the pilot opens."; form.reset(); })
-      .catch(function () { note.textContent = "That did not go through. Email " + (c.contactEmail || "hello@rungated.com") + " instead."; });
+      .catch(function () { note.textContent = "That did not go through. Email " + (c.contactEmail || "hebbar.gvamaresh@gmail.com") + " instead."; });
   });
 
   var events = [

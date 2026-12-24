@@ -1,7 +1,7 @@
 window.RUNGATED_SITE = {
-  bookingUrl: "https://cal.com/rungated/demo",
+  bookingUrl: "mailto:hebbar.gvamaresh@gmail.com?subject=Rungated%20demo",
   youtubeId: "",
   formAction: "",
-  docsUrl: "https://docs.rungated.com",
-  contactEmail: "hello@rungated.com"
+  docsUrl: "https://rungated.readthedocs.io",
+  contactEmail: "hebbar.gvamaresh@gmail.com"
 };
