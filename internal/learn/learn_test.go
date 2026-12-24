@@ -81,6 +81,9 @@ func TestOptionalArgAndHiddenArgs(t *testing.T) {
 	evs := []core.Event{
 		toolEv("search_docs", map[string]any{"q": "refund policy", "top_k": float64(5)}),
 		toolEv("search_docs", map[string]any{"q": "shipping times to Pune"}),
+		toolEv("search_docs", map[string]any{"q": "warranty"}),
+		toolEv("search_docs", map[string]any{"q": "invoice copy"}),
+		toolEv("search_docs", map[string]any{"q": "change address"}),
 		{AgentID: "a1", Action: &core.Action{Kind: core.KindToolCall, Server: "orders", Tool: "send_email"}},
 	}
 	m, _ := Suggest(evs, Options{AgentID: "a1"})
@@ -118,5 +121,24 @@ func TestGuessBlast(t *testing.T) {
 		if got := guessBlast(name); got != want {
 			t.Errorf("%s: %s", name, got)
 		}
+	}
+}
+
+func TestLearnedRulesStayLoose(t *testing.T) {
+	var evs []core.Event
+	names := []string{"Alice", "Bob"}
+	mails := []string{"mark.lee@corp.example", "sara.kim@corp.example"}
+	for i := 0; i < 24; i++ {
+		evs = append(evs, toolEv("share", map[string]any{"person": names[i%2], "email": mails[i%2], "place": "New York", "row": "7", "note": nil}))
+	}
+	m, _ := Suggest(evs, Options{AgentID: "a1"})
+	for _, n := range []string{"person", "email", "place", "row"} {
+		r := m.FindTool("orders", "share").Args[n]
+		if len(r.Enum) > 0 || r.Pattern != "" || r.MaxLength < 64 {
+			t.Errorf("%s learned a rule that breaks on the next value: %+v", n, r)
+		}
+	}
+	if m.FindTool("orders", "share").Args["note"].Required {
+		t.Error("an argument that is always null must stay optional")
 	}
 }

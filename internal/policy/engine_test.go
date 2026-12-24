@@ -405,7 +405,9 @@ func TestCompiledNeverGrantsMoreThanManifest(t *testing.T) {
 		for j := 0; j < 60; j++ {
 			req := randomRequest(rng, id)
 			got := e.Evaluate(req).Allowed
-			want := reference(m, req)
+			norm := req
+			norm.Args = withoutNulls(m, req.Server, req.Tool, req.Args)
+			want := reference(m, norm)
 			checked++
 			if got != want {
 				src, _ := Compile(m)

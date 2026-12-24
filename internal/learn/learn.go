@@ -16,15 +16,16 @@ import (
 )
 
 type Options struct {
-	AgentID        string
-	Owner          string
-	Purpose        string
-	Tenant         string
-	Name           string
-	Mode           string
-	EnumMax        int
-	EnumMinSamples int
-	Headroom       float64
+	AgentID            string
+	Owner              string
+	Purpose            string
+	Tenant             string
+	Name               string
+	Mode               string
+	EnumMax            int
+	EnumMinSamples     int
+	RequiredMinSamples int
+	Headroom           float64
 }
 
 type Report struct {
@@ -101,6 +102,9 @@ func Suggest(events []core.Event, o Options) (*manifest.Manifest, Report) {
 	}
 	if o.EnumMinSamples == 0 {
 		o.EnumMinSamples = 20
+	}
+	if o.RequiredMinSamples == 0 {
+		o.RequiredMinSamples = 5
 	}
 	if o.Headroom == 0 {
 		o.Headroom = 1.5
@@ -290,7 +294,7 @@ func (s *argStat) num(f float64) {
 }
 
 func (s *argStat) rule(calls int, o Options) manifest.ArgRule {
-	r := manifest.ArgRule{Required: s.seen == calls && s.types["null"] == 0}
+	r := manifest.ArgRule{Required: s.seen == calls && s.types["null"] == 0 && calls >= o.RequiredMinSamples}
 	typ := ""
 	for t := range s.types {
 		if t == "null" {
@@ -331,22 +335,44 @@ func (s *argStat) rule(calls int, o Options) manifest.ArgRule {
 		for _, n := range s.values {
 			total += n
 		}
-		if len(s.values) <= o.EnumMax && total >= o.EnumMinSamples && len(s.values) <= 64 {
+		if len(s.values) <= o.EnumMax && total >= o.EnumMinSamples && enumLike(s.values) {
 			r.Enum = sortedKeys(toSet(s.values))
 			break
 		}
 		if len(s.shapes) == 1 {
 			for sh := range s.shapes {
-				if p := shapePattern(sh); p != "" {
+				if p := shapePattern(sh); p != "" && idLike(s.values) {
 					r.Pattern = p
 				}
 			}
 		}
 		if r.Pattern == "" && s.maxLen > 0 {
-			r.MaxLength = roundLen(int(float64(s.maxLen) * o.Headroom))
+			r.MaxLength = roundLen(max(minLearnedLength, int(float64(s.maxLen)*o.Headroom)))
 		}
 	}
 	return r
+}
+
+const minLearnedLength = 64
+
+var enumToken = regexp.MustCompile(`^(?:[a-z][a-z_-]{0,31}|[A-Z][A-Z_-]{0,31})$`)
+
+func enumLike(values map[string]int) bool {
+	for v, n := range values {
+		if n < 3 || !enumToken.MatchString(v) {
+			return false
+		}
+	}
+	return len(values) > 0
+}
+
+func idLike(values map[string]int) bool {
+	for v := range values {
+		if len(v) < 4 || strings.Contains(v, "@") || strings.Contains(v, "://") || !strings.ContainsAny(v, "0123456789") {
+			return false
+		}
+	}
+	return len(values) > 0
 }
 
 func roundOut(v float64, up bool) float64 {

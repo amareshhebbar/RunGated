@@ -341,6 +341,7 @@ func (e *Engine) Evaluate(req Request) Result {
 		ctx["provider"] = cedar.String(req.Provider)
 		ctx["max_tokens"] = cedar.Long(req.MaxTokens)
 	case ActionTool:
+		req.Args = withoutNulls(c.manifest, req.Server, req.Tool, req.Args)
 		resource = cedar.NewEntityUID("Tool", cedar.String(ToolResourceID(req.Server, req.Tool)))
 		ctx["tool"] = cedar.String(req.Tool)
 		ctx["server"] = cedar.String(req.Server)

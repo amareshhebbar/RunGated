@@ -264,7 +264,10 @@ func (e *Engine) Decide(ctx context.Context, a *core.Action) *Outcome {
 			msg := "policy denied " + pa
 			switch pa {
 			case policy.ActionTool:
-				msg = fmt.Sprintf("tool call %s/%s outside manifest scope", a.Server, a.Tool)
+				msg = fmt.Sprintf("tool call %s outside manifest scope", strings.TrimPrefix(a.Server+"/"+a.Tool, "/"))
+				if why := policy.ExplainTool(m, a.Server, a.Tool, a.Method, a.Args); len(why) > 0 && !pr.Explicit {
+					msg += ": " + strings.Join(why, ", ")
+				}
 			case policy.ActionEgress:
 				msg = "egress to " + a.Host + " not allowed by manifest"
 			case policy.ActionLLM:
