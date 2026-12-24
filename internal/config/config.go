@@ -127,6 +127,12 @@ type Tier1Config struct {
 	Temperature      float64 `yaml:"temperature"`
 }
 
+type TelemetryConfig struct {
+	Enabled bool   `yaml:"enabled"`
+	URL     string `yaml:"url"`
+	Key     string `yaml:"key"`
+}
+
 type EmbedConfig struct {
 	Enabled       bool    `yaml:"enabled"`
 	Model         string  `yaml:"model"`
@@ -181,6 +187,7 @@ type Config struct {
 	Tier1         Tier1Config       `yaml:"tier1"`
 	Embed         EmbedConfig       `yaml:"embed"`
 	Cloud         CloudConfig       `yaml:"cloud"`
+	Telemetry     TelemetryConfig   `yaml:"telemetry"`
 	CORSOrigins   []string          `yaml:"cors_origins"`
 	MaxBodyMB     int               `yaml:"max_body_mb"`
 	Dev           bool              `yaml:"dev"`
@@ -224,7 +231,7 @@ func Default() *Config {
 		TokenTTLSecs:  900,
 		Prices:        DefaultPrices(),
 		MaxBodyMB:     20,
-		Cloud:         CloudConfig{URL: "https://api.rungated.dev", APIKeyEnv: "RUNGATED_CLOUD_API_KEY", TimeoutMS: 400},
+		Cloud:         CloudConfig{APIKeyEnv: "RUNGATED_CLOUD_API_KEY", TimeoutMS: 400},
 	}
 }
 
@@ -317,6 +324,14 @@ func (c *Config) ApplyEnv() {
 	if v := env("RUNGATED_EGRESS_INTERCEPT_TLS"); v != "" {
 		c.Egress.InterceptTLS, _ = strconv.ParseBool(v)
 	}
+	switch strings.ToLower(env("RUNGATED_TELEMETRY")) {
+	case "on", "true", "1":
+		c.Telemetry.Enabled = true
+	case "off", "false", "0":
+		c.Telemetry.Enabled = false
+	}
+	set(&c.Telemetry.URL, "RUNGATED_TELEMETRY_URL")
+	set(&c.Telemetry.Key, "RUNGATED_TELEMETRY_KEY")
 	set(&c.Cloud.URL, "RUNGATED_CLOUD_URL")
 	set(&c.Cloud.Classifier, "RUNGATED_CLOUD_CLASSIFIER")
 	set(&c.Cloud.NER, "RUNGATED_CLOUD_NER")
@@ -333,9 +348,6 @@ func (c *Config) ApplyEnv() {
 func (c *Config) Finalize() error {
 	if c.Cloud.APIKey == "" && c.Cloud.APIKeyEnv != "" {
 		c.Cloud.APIKey = env(c.Cloud.APIKeyEnv)
-	}
-	if c.Cloud.URL == "" {
-		c.Cloud.URL = "https://api.rungated.dev"
 	}
 	if c.Cloud.TimeoutMS <= 0 {
 		c.Cloud.TimeoutMS = 400
