@@ -14,7 +14,7 @@ go test ./...
 make demo
 ```
 
-Go 1.24 or newer. The Console needs Node 22 and pnpm only if you change `console/`. The ONNX path needs ONNX Runtime: `make tools-onnx` on Fedora, then `make test-onnx`.
+Go 1.25 or newer. The Console needs Node 22 and pnpm only if you change `console/`. The ONNX path needs ONNX Runtime: `make tools-onnx` on Fedora, then `make test-onnx`.
 
 ## Pull requests
 
