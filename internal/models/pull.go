@@ -21,17 +21,33 @@ type File struct {
 	Size   int64  `json:"size"`
 }
 
+type Runtime struct {
+	Threshold  float64 `json:"threshold,omitempty"`
+	MaxLen     int     `json:"max_len,omitempty"`
+	Stride     int     `json:"stride,omitempty"`
+	MaxWindows int     `json:"max_windows,omitempty"`
+	Prefix     string  `json:"prefix,omitempty"`
+}
+
 type Manifest struct {
-	ID      string `json:"id"`
-	Version string `json:"version"`
-	Kind    string `json:"kind"`
-	License string `json:"license"`
-	Files   []File `json:"files"`
+	ID      string  `json:"id"`
+	Version string  `json:"version"`
+	Kind    string  `json:"kind"`
+	License string  `json:"license"`
+	Runtime Runtime `json:"runtime"`
+	Files   []File  `json:"files"`
 }
 
 const ManifestName = "rungated.json"
 
-var HubURL = "https://huggingface.co"
+var HubURL = hubURL()
+
+func hubURL() string {
+	if v := os.Getenv("HF_ENDPOINT"); v != "" {
+		return v
+	}
+	return "https://huggingface.co"
+}
 
 func DefaultDir() string {
 	if v := os.Getenv("RUNGATED_MODELS_DIR"); v != "" {
@@ -131,10 +147,16 @@ func (p *Puller) Pull(ctx context.Context, id, dir string) (string, error) {
 		return "", fmt.Errorf("unknown model %q, see: rungated models list", id)
 	}
 	if !m.Local {
+		if !m.Released {
+			return "", fmt.Errorf("%s is planned and not published yet", id)
+		}
 		return "", fmt.Errorf("%s is hosted only (%s): set cloud.api_key and cloud.%s: %s in rungated.yaml", id, m.Tier.Label(), cloudField(m.Kind), id)
 	}
 	resp, err := p.get(ctx, m.Repo, ManifestName)
 	if err != nil {
+		if !m.Released {
+			return "", fmt.Errorf("%s is not published yet, the rules work without it", id)
+		}
 		return "", err
 	}
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))

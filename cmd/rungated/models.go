@@ -19,8 +19,8 @@ func modelsCmd(args []string) {
 	case "list":
 		fmt.Print(models.Table())
 		fmt.Println()
-		fmt.Println("free forever models run on your machine: rungated models pull ID")
-		fmt.Println("trial models are hosted: ask hebbar.gvamaresh@gmail.com for a free key and set RUNGATED_CLOUD_API_KEY")
+		fmt.Println("available models run on your machine: rungated models pull ID")
+		fmt.Println("planned models are not published yet. The rules work without any model, and you can load your own ONNX model today.")
 	case "pull":
 		fs := flag.NewFlagSet("models pull", flag.ExitOnError)
 		dir := fs.String("dir", "", "models directory (default "+models.DefaultDir()+")")
@@ -50,11 +50,14 @@ func modelsCmd(args []string) {
 		fmt.Println(f)
 	case "status":
 		fs := flag.NewFlagSet("models status", flag.ExitOnError)
-		key := fs.String("api-key", os.Getenv("RUNGATED_CLOUD_API_KEY"), "Rungated cloud API key")
-		url := fs.String("url", envOr("RUNGATED_CLOUD_URL", "https://api.rungated.dev"), "Rungated cloud URL")
+		key := fs.String("api-key", os.Getenv("RUNGATED_CLOUD_API_KEY"), "model server API key")
+		url := fs.String("url", os.Getenv("RUNGATED_CLOUD_URL"), "model server URL")
 		fs.Parse(args[1:])
 		if *key == "" {
 			fatal(fmt.Errorf("set --api-key or RUNGATED_CLOUD_API_KEY"))
+		}
+		if *url == "" {
+			fatal(fmt.Errorf("set --url or RUNGATED_CLOUD_URL to your model server"))
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
@@ -73,11 +76,4 @@ func modelsCmd(args []string) {
 	default:
 		fatal(fmt.Errorf("unknown models command %q", args[0]))
 	}
-}
-
-func envOr(k, def string) string {
-	if v := os.Getenv(k); v != "" {
-		return v
-	}
-	return def
 }

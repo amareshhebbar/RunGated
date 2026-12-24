@@ -30,6 +30,7 @@ import (
 	"github.com/amareshhebbar/rungated/internal/metrics"
 	"github.com/amareshhebbar/rungated/internal/policy"
 	"github.com/amareshhebbar/rungated/internal/store"
+	"github.com/amareshhebbar/rungated/internal/telemetry"
 	"github.com/amareshhebbar/rungated/internal/vault"
 )
 
@@ -359,6 +360,10 @@ func (a *App) Run(ctx context.Context) error {
 		go func() { errc <- esrv.ListenAndServe() }()
 		slog.Info("rungated egress proxy listening", "addr", a.Cfg.EgressListen, "tls_intercept", a.Cfg.Egress.InterceptTLS)
 	}
+	if c := a.telemetry(); c != nil {
+		slog.Info("anonymous usage ping is on, thank you", "fields", "random install id, version, os, ranges of decision and agent counts", "url", c.URL)
+		go c.Run(ctx)
+	}
 	slog.Info("rungated gateway listening", "addr", a.Cfg.Listen, "version", a.Version, "edition", edition.Name, "store", a.Cfg.Store.Kind, "bus", a.Cfg.Bus.Kind, "dev", a.Cfg.Dev)
 	select {
 	case <-ctx.Done():
@@ -374,6 +379,23 @@ func (a *App) Run(ctx context.Context) error {
 			return nil
 		}
 		return err
+	}
+}
+
+func (a *App) telemetry() *telemetry.Client {
+	t := a.Cfg.Telemetry
+	if t.URL == "" {
+		t.URL = telemetry.DefaultURL
+	}
+	if t.Key == "" {
+		t.Key = telemetry.DefaultKey
+	}
+	if !t.Enabled || t.URL == "" {
+		return nil
+	}
+	return &telemetry.Client{
+		URL: t.URL, Key: t.Key, DataDir: a.Cfg.DataDir, Version: a.Version, Edition: edition.Name, Models: a.Detect.Classifier != nil,
+		Count: func() (uint64, int) { return a.Engine.Stats.Snapshot().Total, len(a.Registry.List("")) },
 	}
 }
 

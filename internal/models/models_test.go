@@ -93,8 +93,8 @@ func TestPull(t *testing.T) {
 	if err != nil || filepath.Base(f) != "model.int8.onnx" {
 		t.Fatalf("model file %s %v", f, err)
 	}
-	if _, err := p.Pull(context.Background(), "rungated-guard-large", dir); err == nil || !strings.Contains(err.Error(), "hosted only") {
-		t.Fatalf("hosted model pull: %v", err)
+	if _, err := p.Pull(context.Background(), "rungated-guard-large", dir); err == nil || !strings.Contains(err.Error(), "not published yet") {
+		t.Fatalf("planned model pull: %v", err)
 	}
 	model = []byte("tampered")
 	os.Remove(filepath.Join(got, "model.int8.onnx"))

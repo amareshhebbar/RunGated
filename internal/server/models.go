@@ -15,6 +15,8 @@ import (
 	"github.com/amareshhebbar/rungated/internal/models"
 )
 
+const localModelTimeout = 500 * time.Millisecond
+
 func checkCloudModel(id string, kind models.Kind) error {
 	if id == "" {
 		return nil
@@ -32,37 +34,44 @@ func checkCloudModel(id string, kind models.Kind) error {
 	return nil
 }
 
-func embedPaths(cfg *config.Config) (string, string, error) {
+func embedPaths(cfg *config.Config) (string, string, models.Runtime, error) {
+	var rt models.Runtime
 	model, tok := cfg.Embed.ModelPath, cfg.Embed.TokenizerPath
 	if model == "" && cfg.Embed.Model != "" {
 		m, ok := models.Find(cfg.Embed.Model)
 		if !ok || m.Kind != models.KindEmbed {
-			return "", "", fmt.Errorf("embed: %q is not an embedder, see: rungated models list", cfg.Embed.Model)
+			return "", "", rt, fmt.Errorf("embed: %q is not an embedder, see: rungated models list", cfg.Embed.Model)
 		}
 		if !m.Local {
-			return "", "", fmt.Errorf("embed: %s is hosted only, use cloud.embedder: %s", m.ID, m.ID)
+			return "", "", rt, fmt.Errorf("embed: %s is hosted only, use cloud.embedder: %s", m.ID, m.ID)
 		}
 		f, err := models.ModelFile("", m.ID)
 		if err != nil {
-			return "", "", err
+			return "", "", rt, err
+		}
+		if man, err := models.Installed("", m.ID); err == nil {
+			rt = man.Runtime
 		}
 		model = f
 	}
 	if model == "" {
-		return "", "", errors.New("embed: set embed.model or embed.model_path")
+		return "", "", rt, errors.New("embed: set embed.model or embed.model_path")
 	}
 	if tok == "" {
 		tok = filepath.Join(filepath.Dir(model), "tokenizer.json")
 	}
-	return model, tok, nil
+	return model, tok, rt, nil
 }
 
-func (a *App) similarity(e detect.Embedder) (*detect.Similarity, error) {
+func (a *App) similarity(e detect.Embedder, threshold float64) (*detect.Similarity, error) {
+	if a.Cfg.Embed.Threshold > 0 {
+		threshold = a.Cfg.Embed.Threshold
+	}
 	bank, err := detect.LoadBank(a.Cfg.Embed.BankPath)
 	if err != nil {
 		return nil, fmt.Errorf("embed bank: %w", err)
 	}
-	s := &detect.Similarity{Emb: e, Bank: bank, Threshold: a.Cfg.Embed.Threshold}
+	s := &detect.Similarity{Emb: e, Bank: bank, Threshold: threshold}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
@@ -85,6 +94,7 @@ func combine(list []detect.Classifier) detect.Classifier {
 
 func (a *App) setupModels(cfg *config.Config) error {
 	oc := onnx.Config{LibraryPath: cfg.Tier1.LibraryPath, PoolSize: cfg.Tier1.PoolSize, Threads: cfg.Tier1.Threads, MaxLen: cfg.Tier1.MaxLen, Stride: cfg.Tier1.Stride, MaxWindows: cfg.Tier1.MaxWindows, InjectionIndex: cfg.Tier1.InjectionIndex, NERThreshold: cfg.Tier1.NERThreshold, Temperature: cfg.Tier1.Temperature}
+	var clsRuntime, embRuntime models.Runtime
 	if cfg.Tier1.Enabled && cfg.Tier1.ClassifierPath == "" && cfg.Tier1.Model != "" {
 		m, ok := models.Find(cfg.Tier1.Model)
 		if !ok || m.Kind != models.KindClassifier || !m.Local {
@@ -95,13 +105,25 @@ func (a *App) setupModels(cfg *config.Config) error {
 			return err
 		}
 		cfg.Tier1.ClassifierPath = f
+		if man, err := models.Installed("", m.ID); err == nil {
+			clsRuntime = man.Runtime
+			if oc.MaxLen == 0 {
+				oc.MaxLen = clsRuntime.MaxLen
+			}
+			if oc.Stride == 0 {
+				oc.Stride = clsRuntime.Stride
+			}
+			if oc.MaxWindows == 0 {
+				oc.MaxWindows = clsRuntime.MaxWindows
+			}
+		}
 	}
 	if cfg.Tier1.Enabled {
 		oc.ClassifierPath, oc.NERPath, oc.NERLabelsPath = cfg.Tier1.ClassifierPath, cfg.Tier1.NERPath, cfg.Tier1.NERLabelsPath
 		oc.TokenizerPath, oc.NERTokenizerPath = cfg.Tier1.TokenizerPath, cfg.Tier1.NERTokenizerPath
 	}
 	if cfg.Embed.Enabled {
-		mp, tp, err := embedPaths(cfg)
+		mp, tp, rt, err := embedPaths(cfg)
 		if err != nil {
 			return err
 		}
@@ -109,8 +131,10 @@ func (a *App) setupModels(cfg *config.Config) error {
 		if cfg.Embed.Model == "" {
 			oc.EmbedName = "onnx.embed"
 		}
-		if cfg.Embed.MaxLen > 0 && cfg.Tier1.MaxLen == 0 {
-			oc.MaxLen = cfg.Embed.MaxLen
+		embRuntime = rt
+		oc.EmbedPrefix, oc.EmbedMaxLen = rt.Prefix, rt.MaxLen
+		if cfg.Embed.MaxLen > 0 {
+			oc.EmbedMaxLen = cfg.Embed.MaxLen
 		}
 	}
 	var local []detect.Classifier
@@ -122,10 +146,14 @@ func (a *App) setupModels(cfg *config.Config) error {
 		}
 		a.closers = append(a.closers, m.Close)
 		if m.Classifier != nil {
-			local = append(local, m.Classifier)
+			var c detect.Classifier = m.Classifier
+			if cfg.Tier1.Threshold <= 0 && clsRuntime.Threshold > 0 {
+				c = &detect.Calibrated{C: c, Threshold: clsRuntime.Threshold}
+			}
+			local = append(local, c)
 		}
 		if m.Embedder != nil {
-			s, err := a.similarity(m.Embedder)
+			s, err := a.similarity(m.Embedder, embRuntime.Threshold)
 			if err != nil {
 				return err
 			}
@@ -139,11 +167,17 @@ func (a *App) setupModels(cfg *config.Config) error {
 	if cfg.Tier1.Threshold > 0 {
 		a.Detect.ClassifierThreshold = cfg.Tier1.Threshold
 	}
+	if cfg.Tier1.Enabled || cfg.Embed.Enabled {
+		a.Detect.Tier1Timeout = localModelTimeout
+	}
 	if cfg.Tier1.TimeoutMS > 0 {
 		a.Detect.Tier1Timeout = time.Duration(cfg.Tier1.TimeoutMS) * time.Millisecond
 	}
 	if !cfg.Cloud.Enabled() {
 		return nil
+	}
+	if cfg.Cloud.URL == "" {
+		return errors.New("a cloud API key is set but cloud.url is empty, set RUNGATED_CLOUD_URL to your model server or remove the key")
 	}
 	if err := checkCloudModel(cfg.Cloud.Classifier, models.KindClassifier); err != nil {
 		return err
@@ -162,7 +196,7 @@ func (a *App) setupModels(cfg *config.Config) error {
 		remote = append(remote, &cloud.Classifier{C: c, Model: cfg.Cloud.Classifier})
 	}
 	if cfg.Cloud.Embedder != "" {
-		s, err := a.similarity(&cloud.Embedder{C: c, Model: cfg.Cloud.Embedder})
+		s, err := a.similarity(&cloud.Embedder{C: c, Model: cfg.Cloud.Embedder}, 0)
 		if err != nil {
 			return err
 		}

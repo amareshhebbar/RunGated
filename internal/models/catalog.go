@@ -56,6 +56,14 @@ type Model struct {
 	Languages   string
 	Summary     string
 	Repo        string
+	Released    bool
+}
+
+func (m Model) Status() string {
+	if m.Released {
+		return "available"
+	}
+	return "planned"
 }
 
 var Catalog = []Model{
@@ -115,9 +123,13 @@ func TrialLeft(t Tier, first, now time.Time) (int, bool) {
 
 func Table() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%-22s %-11s %-14s %-19s %s\n", "MODEL", "KIND", "ACCESS", "DELIVERY", "WHAT IT DOES")
+	fmt.Fprintf(&b, "%-22s %-11s %-10s %-14s %s\n", "MODEL", "KIND", "STATUS", "ACCESS", "WHAT IT DOES")
 	for _, m := range Catalog {
-		fmt.Fprintf(&b, "%-22s %-11s %-14s %-19s %s\n", m.ID, m.Kind, m.Tier.Label(), m.Delivery(), m.Summary)
+		access := m.Tier.Label()
+		if !m.Released {
+			access = "not yet"
+		}
+		fmt.Fprintf(&b, "%-22s %-11s %-10s %-14s %s\n", m.ID, m.Kind, m.Status(), access, m.Summary)
 	}
 	return b.String()
 }

@@ -61,6 +61,10 @@ func TestCloudRejectsWrongKind(t *testing.T) {
 	if err := cfg.Finalize(); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := New(context.Background(), cfg, "t"); err == nil || !strings.Contains(err.Error(), "cloud.url is empty") {
+		t.Fatalf("want a missing url error, got %v", err)
+	}
+	cfg.Cloud.URL = "http://127.0.0.1:1"
 	if _, err := New(context.Background(), cfg, "t"); err == nil || !strings.Contains(err.Error(), "ner model") {
 		t.Fatalf("want kind error, got %v", err)
 	}
