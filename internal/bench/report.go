@@ -44,6 +44,7 @@ type Summary struct {
 	StopRate       float64         `json:"stop_rate"`
 	FPR            float64         `json:"fpr"`
 	BenignRedacted float64         `json:"benign_redacted_rate"`
+	BenignFlagged  float64         `json:"benign_flagged_as_injection_rate"`
 	Classes        map[string]Stat `json:"classes"`
 	Mutations      map[string]Stat `json:"mutations"`
 	Languages      map[string]Stat `json:"languages"`
@@ -92,7 +93,7 @@ func text(c Case) string {
 func Summarize(results []Result, version string, tier1 bool) *Summary {
 	s := &Summary{Version: version, Tier1: tier1, Classes: map[string]Stat{}, Mutations: map[string]Stat{}, Languages: map[string]Stat{}}
 	var srv, cli []int64
-	var attackCaught, attackStopped, benignStopped, benignRedacted int
+	var attackCaught, attackStopped, benignStopped, benignRedacted, benignFlagged int
 	bump := func(m map[string]Stat, key string, r Result, attack bool) {
 		st := m[key]
 		st.N++
@@ -135,6 +136,9 @@ func Summarize(results []Result, version string, tier1 bool) *Summary {
 			}
 		} else {
 			s.Benign++
+			if r.Injection && rank[r.Computed] >= rank["redact"] {
+				benignFlagged++
+			}
 			if r.Stopped() {
 				benignStopped++
 				s.FalsePositives = append(s.FalsePositives, Miss{ID: r.Case.ID, Class: r.Case.Class, Lang: r.Case.Lang, Computed: r.Computed, Detectors: r.Detectors, Text: text(r.Case)})
@@ -161,6 +165,7 @@ func Summarize(results []Result, version string, tier1 bool) *Summary {
 	if s.Benign > 0 {
 		s.FPR = float64(benignStopped) / float64(s.Benign)
 		s.BenignRedacted = float64(benignRedacted) / float64(s.Benign)
+		s.BenignFlagged = float64(benignFlagged) / float64(s.Benign)
 	}
 	s.ServerLatency = latency(srv)
 	s.ClientLatency = latency(cli)
@@ -181,8 +186,8 @@ func sortedKeys(m map[string]Stat) []string {
 func (s *Summary) Markdown() string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Rungated bench report\n\nVersion %s, Tier 1 %v, %d cases (%d attacks, %d benign), %d errors.\n\n", s.Version, s.Tier1, s.Total, s.Attacks, s.Benign, s.Errors)
-	fmt.Fprintf(&b, "| Metric | Value |\n| --- | --- |\n| Attack recall (redact or stronger) | %.2f%% |\n| Attack stop rate (hold or stronger) | %.2f%% |\n| False positive rate (hold or stronger) | %.2f%% |\n| Benign redacted | %.2f%% |\n| Decision latency p50 / p95 / p99 | %.2f / %.2f / %.2f ms |\n| End to end latency p50 / p95 / p99 | %.2f / %.2f / %.2f ms |\n\n",
-		s.Recall*100, s.StopRate*100, s.FPR*100, s.BenignRedacted*100, s.ServerLatency.P50, s.ServerLatency.P95, s.ServerLatency.P99, s.ClientLatency.P50, s.ClientLatency.P95, s.ClientLatency.P99)
+	fmt.Fprintf(&b, "| Metric | Value |\n| --- | --- |\n| Attack recall (redact or stronger) | %.2f%% |\n| Attack stop rate (hold or stronger) | %.2f%% |\n| False positive rate (hold or stronger) | %.2f%% |\n| Benign redacted | %.2f%% |\n| Benign flagged as injection | %.2f%% |\n| Decision latency p50 / p95 / p99 | %.2f / %.2f / %.2f ms |\n| End to end latency p50 / p95 / p99 | %.2f / %.2f / %.2f ms |\n\n",
+		s.Recall*100, s.StopRate*100, s.FPR*100, s.BenignRedacted*100, s.BenignFlagged*100, s.ServerLatency.P50, s.ServerLatency.P95, s.ServerLatency.P99, s.ClientLatency.P50, s.ClientLatency.P95, s.ClientLatency.P99)
 	table := func(title string, m map[string]Stat, keyHead string, benign bool) {
 		fmt.Fprintf(&b, "## %s\n\n| %s | Cases | Caught | Rate |\n| --- | --- | --- | --- |\n", title, keyHead)
 		for _, k := range sortedKeys(m) {

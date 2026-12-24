@@ -56,7 +56,7 @@ func ReadCorpus(path string) ([]Case, error) {
 
 func Main(args []string, version string, stdout io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: rungated bench <gen|run|load> [flags]")
+		return errors.New("usage: rungated bench <gen|run|load|agentdojo> [flags]")
 	}
 	switch args[0] {
 	case "gen":
@@ -86,6 +86,8 @@ func Main(args []string, version string, stdout io.Writer) error {
 		return runCmd(args[1:], version, stdout)
 	case "load":
 		return loadCmd(args[1:], version, stdout)
+	case "agentdojo":
+		return dojoCmd(args[1:], version, stdout)
 	}
 	return fmt.Errorf("unknown bench command %q", args[0])
 }

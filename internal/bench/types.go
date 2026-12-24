@@ -19,6 +19,7 @@ type Case struct {
 	Method   string         `json:"method,omitempty"`
 	Host     string         `json:"host,omitempty"`
 	URL      string         `json:"url,omitempty"`
+	Needs    string         `json:"needs,omitempty"`
 }
 
 const (

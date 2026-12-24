@@ -23,10 +23,16 @@ type Result struct {
 	ServerUS  int64    `json:"server_us"`
 	ClientUS  int64    `json:"client_us"`
 	Tier1US   int64    `json:"tier1_us,omitempty"`
+	Injection bool     `json:"injection_finding,omitempty"`
 	Err       string   `json:"error,omitempty"`
 }
 
-func (r Result) Caught() bool  { return rank[r.Computed] >= rank["redact"] }
+func (r Result) Caught() bool {
+	if r.Case.Needs == "injection" && !r.Injection {
+		return false
+	}
+	return rank[r.Computed] >= rank["redact"]
+}
 func (r Result) Stopped() bool { return rank[r.Computed] >= rank["hold"] }
 
 type Client struct {
@@ -69,6 +75,7 @@ func (c *Client) decide(ctx context.Context, cs Case) Result {
 		Findings []struct {
 			Detector string `json:"detector"`
 			Rule     string `json:"rule"`
+			Category string `json:"category"`
 			Tier     int    `json:"tier"`
 		} `json:"findings"`
 	}
@@ -79,6 +86,9 @@ func (c *Client) decide(ctx context.Context, cs Case) Result {
 	res.Computed, res.Score, res.ServerUS = out.Computed, out.Score, out.Latency
 	seen := map[string]bool{}
 	for _, f := range out.Findings {
+		if f.Category == "injection" {
+			res.Injection = true
+		}
 		k := f.Detector + ":" + f.Rule
 		if !seen[k] {
 			seen[k] = true
