@@ -147,7 +147,7 @@ func render(t *testing.T, overrides string) (map[string]string, error) {
 	data := map[string]any{
 		"Values":   values,
 		"Release":  map[string]any{"Name": "ab", "Namespace": "sec", "Service": "Helm"},
-		"Chart":    map[string]any{"Name": "rungated", "Version": "0.11.0", "AppVersion": "0.11.0"},
+		"Chart":    map[string]any{"Name": "rungated", "Version": "0.11.1", "AppVersion": "0.11.1"},
 		"Template": map[string]any{"BasePath": "rungated/templates"},
 		"Files":    files{},
 	}
@@ -255,7 +255,7 @@ func TestDefaultRender(t *testing.T) {
 		t.Errorf("replicas %v", pick(t, dep, "spec", "replicas"))
 	}
 	container := pick(t, dep, "spec", "template", "spec", "containers").([]any)[0].(map[string]any)
-	if container["image"] != "ghcr.io/amareshhebbar/rungated:0.11.0" {
+	if container["image"] != "ghcr.io/amareshhebbar/rungated:0.11.1" {
 		t.Errorf("image %v", container["image"])
 	}
 	sec := container["securityContext"].(map[string]any)
@@ -399,7 +399,7 @@ tier1:
 	dep := k["Deployment"][0]
 	spec := pick(t, dep, "spec", "template", "spec").(map[string]any)
 	container := spec["containers"].([]any)[0].(map[string]any)
-	if container["image"] != "ghcr.io/amareshhebbar/rungated:0.11.0-onnx" {
+	if container["image"] != "ghcr.io/amareshhebbar/rungated:0.11.1-onnx" {
 		t.Errorf("image %v", container["image"])
 	}
 	var hasMount, hasVolume bool

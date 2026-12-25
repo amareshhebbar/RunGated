@@ -7,7 +7,7 @@ description: Download the free models and run them inside the gateway.
 Models run inside the gateway process on CPU. Text never leaves your machine.
 
 !!! note
-    `rungated-embed-mini` and `rungated-guard-mini` are still in training. `rungated models pull` says so until they are published. The same steps work today with [your own model](your_own.md).
+    No Rungated model is out yet. `rungated models pull` says so until one is published. The same steps work today with [your own model](your_own.md).
 
 <div class="steps" markdown>
 
@@ -16,7 +16,7 @@ Models run inside the gateway process on CPU. Text never leaves your machine.
 Local models need ONNX Runtime. The easiest way is the ONNX image:
 
 ```bash
-docker pull ghcr.io/amareshhebbar/rungated:0.11.0-onnx
+docker pull ghcr.io/amareshhebbar/rungated:0.11.1-onnx
 ```
 
 Or build it yourself with ONNX Runtime installed (`make tools-onnx` on Fedora):
@@ -45,6 +45,17 @@ tier1:
   model: rungated-guard-mini
   library_path: /usr/local/lib/libonnxruntime.so
 ```
+
+To redact names, addresses and IDs too, add a personal data model. These come with Enterprise:
+
+```yaml
+tier1:
+  enabled: true
+  model: rungated-guard-mini
+  ner_model: rungated-pii-small
+```
+
+Bigger models need more time. Set `tier1.timeout_ms` when you use `rungated-guard-large`.
 
 Start the gateway. The log shows `local models loaded`.
 

@@ -20,7 +20,7 @@ func modelsCmd(args []string) {
 		fmt.Print(models.Table())
 		fmt.Println()
 		fmt.Println("available models run on your machine: rungated models pull ID")
-		fmt.Println("planned models are not published yet. The rules work without any model, and you can load your own ONNX model today.")
+		fmt.Println("planned models are still in training. The rules work without any model, and you can load your own ONNX model today.")
 	case "pull":
 		fs := flag.NewFlagSet("models pull", flag.ExitOnError)
 		dir := fs.String("dir", "", "models directory (default "+models.DefaultDir()+")")

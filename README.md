@@ -11,7 +11,7 @@ curl -fsSL https://github.com/amareshhebbar/rungated/releases/latest/download/in
 rungated serve --dev
 ```
 
-Open http://localhost:8080 for the Console.
+Open http://localhost:8080 for the Console. [Website](https://rungated.amareshhebbar.workers.dev), [docs](https://rungated.readthedocs.io).
 
 Or build it with Go 1.25 or newer:
 
@@ -75,10 +75,11 @@ Rules catch the known patterns. Models are for the paraphrased, translated and n
 
 | Model | Kind | Status |
 | --- | --- | --- |
-| `rungated-guard-mini` | injection classifier | in training, will be free to download |
-| `rungated-embed-mini` | embedder | in training, will be free to download |
+| `rungated-guard-mini`, `guard-small`, `guard-large` | injection classifiers | not out yet, will be free |
+| `rungated-embed-mini`, `embed-multi` | embedders | not out yet, will be free |
+| `rungated-pii-small`, `pii-multi`, `rungated-judge` | personal data and review models | not out yet, Enterprise |
 
-`rungated models list` shows what you can download today. Until these two are out you can load your own ONNX classifier, NER model or embedder. The training code and the evaluation are the same ones described in the docs.
+`rungated models list` shows what you can download today. Until they are out you can load your own ONNX classifier, NER model or embedder. The training code and the evaluation are the same ones described in the docs.
 
 ## Free and Enterprise
 

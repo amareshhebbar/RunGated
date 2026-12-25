@@ -118,6 +118,26 @@ func (a *App) setupModels(cfg *config.Config) error {
 			}
 		}
 	}
+	if cfg.Tier1.Enabled && cfg.Tier1.NERPath == "" && cfg.Tier1.NERModel != "" {
+		m, ok := models.Find(cfg.Tier1.NERModel)
+		if !ok || m.Kind != models.KindNER || !m.Local {
+			return fmt.Errorf("tier1: %q is not a personal data model, see: rungated models list", cfg.Tier1.NERModel)
+		}
+		f, err := models.ModelFile("", m.ID)
+		if err != nil {
+			return err
+		}
+		cfg.Tier1.NERPath = f
+		if cfg.Tier1.NERTokenizerPath == "" {
+			cfg.Tier1.NERTokenizerPath = filepath.Join(filepath.Dir(f), "tokenizer.json")
+		}
+		if man, err := models.Installed("", m.ID); err == nil {
+			oc.NERMaxLen = man.Runtime.MaxLen
+			if oc.NERThreshold == 0 {
+				oc.NERThreshold = man.Runtime.Threshold
+			}
+		}
+	}
 	if cfg.Tier1.Enabled {
 		oc.ClassifierPath, oc.NERPath, oc.NERLabelsPath = cfg.Tier1.ClassifierPath, cfg.Tier1.NERPath, cfg.Tier1.NERLabelsPath
 		oc.TokenizerPath, oc.NERTokenizerPath = cfg.Tier1.TokenizerPath, cfg.Tier1.NERTokenizerPath

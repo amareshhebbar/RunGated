@@ -108,6 +108,7 @@ type Price struct {
 type Tier1Config struct {
 	Enabled        bool   `yaml:"enabled"`
 	Model          string `yaml:"model"`
+	NERModel       string `yaml:"ner_model"`
 	ClassifierPath string `yaml:"classifier_path"`
 	NERPath        string `yaml:"ner_path"`
 	TokenizerPath  string `yaml:"tokenizer_path"`
@@ -310,6 +311,8 @@ func (c *Config) ApplyEnv() {
 	set(&c.Tier1.LibraryPath, "ORT_LIB")
 	set(&c.Tier1.ClassifierPath, "RUNGATED_TIER1_CLASSIFIER")
 	set(&c.Tier1.NERPath, "RUNGATED_TIER1_NER")
+	set(&c.Tier1.Model, "RUNGATED_TIER1_MODEL")
+	set(&c.Tier1.NERModel, "RUNGATED_TIER1_NER_MODEL")
 	set(&c.Tier1.TokenizerPath, "RUNGATED_TIER1_TOKENIZER")
 	if v := env("RUNGATED_TIER1_ENABLED"); v != "" {
 		c.Tier1.Enabled, _ = strconv.ParseBool(v)

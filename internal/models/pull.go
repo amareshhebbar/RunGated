@@ -157,6 +157,9 @@ func (p *Puller) Pull(ctx context.Context, id, dir string) (string, error) {
 		if !m.Released {
 			return "", fmt.Errorf("%s is not published yet, the rules work without it", id)
 		}
+		if m.Tier == TierEnterprise {
+			return "", fmt.Errorf("%s comes with Enterprise, set HF_TOKEN to the token you were given: %w", id, err)
+		}
 		return "", err
 	}
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))

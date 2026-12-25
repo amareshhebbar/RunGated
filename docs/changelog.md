@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.11.1
+
+`tier1.ner_model` loads a personal data model by name, and `RUNGATED_TIER1_MODEL` and `RUNGATED_TIER1_NER_MODEL` do the same from the environment. The model list has eight planned models, five free and three for Enterprise. Package pages link to the real website and docs.
 
 New guide for desktop MCP apps. The MCP page now says that a stdio server must be declared in the manifest. New look for the docs and the website.
 

@@ -69,7 +69,11 @@ func newNER(src source, tk *tokenizer.Tokenizer, lf *labelFile, cfg Config) (*NE
 	if err != nil {
 		return nil, err
 	}
-	return &NER{tk: tk, p: p, labels: lf.Labels, maxLen: cfg.MaxLen, stride: cfg.Stride, maxWin: cfg.MaxWindows, minP: cfg.NERThreshold}, nil
+	stride := cfg.Stride
+	if cfg.NERMaxLen != cfg.MaxLen {
+		stride = cfg.NERMaxLen / 4
+	}
+	return &NER{tk: tk, p: p, labels: lf.Labels, maxLen: cfg.NERMaxLen, stride: stride, maxWin: cfg.MaxWindows, minP: cfg.NERThreshold}, nil
 }
 
 func (n *NER) Name() string { return "onnx.ner" }

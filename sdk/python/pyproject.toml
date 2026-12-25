@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rungated"
-version = "0.11.0"
+version = "0.11.1"
 description = "Python SDK for the Rungated runtime AI agent firewall"
 readme = "README.md"
 requires-python = ">=3.9"

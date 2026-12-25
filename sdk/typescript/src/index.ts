@@ -5,4 +5,4 @@ export type { ProtectOptions, ServerSpec } from "./guard.js";
 export { collectStrings, replaceStrings } from "./strings.js";
 export { protectAiSdkTools, protectLangChainTools, protectOpenAIAgentTools } from "./integrations/tools.js";
 export type * from "./types.js";
-export const version = "0.11.0";
+export const version = "0.11.1";

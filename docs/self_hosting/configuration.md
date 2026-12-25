@@ -60,6 +60,7 @@ Local models need the ONNX build. A model server needs `RUNGATED_CLOUD_API_KEY` 
 | `RUNGATED_JUDGE_BASE_URL`, `RUNGATED_JUDGE_API_KEY`, `RUNGATED_JUDGE_MODEL` | LLM judge for holds, Enterprise |
 | `RUNGATED_SLACK_WEBHOOK_URL`, `RUNGATED_SLACK_BOT_TOKEN`, `RUNGATED_SLACK_CHANNEL`, `RUNGATED_SLACK_SIGNING_SECRET`, `RUNGATED_SLACK_ALLOWED_USERS` | Slack approvals, Enterprise, see [Slack approvals](../enterprise/slack.md) |
 | `RUNGATED_CONSOLE_URL` | Console link used in notifications |
+| `RUNGATED_TIER1_MODEL`, `RUNGATED_TIER1_NER_MODEL` | Tier 1 model by name, for example `rungated-guard-mini` |
 | `RUNGATED_TIER1_ENABLED`, `RUNGATED_TIER1_CLASSIFIER`, `RUNGATED_TIER1_NER`, `RUNGATED_TIER1_TOKENIZER` | Tier 1 model |
 | `RUNGATED_EGRESS_PARENT_PROXY`, `RUNGATED_EGRESS_INTERCEPT_TLS` | Egress proxy |
 | `RUNGATED_EMBED_MODEL` | Local embedder, turns `embed` on |

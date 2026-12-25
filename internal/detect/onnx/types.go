@@ -28,6 +28,7 @@ type Config struct {
 	BatchSize          int
 	InjectionIndex     *int
 	NERThreshold       float64
+	NERMaxLen          int
 	Temperature        float64
 }
 
@@ -52,6 +53,9 @@ func (c Config) withDefaults() Config {
 	}
 	if c.BatchSize <= 0 {
 		c.BatchSize = 8
+	}
+	if c.NERMaxLen <= 0 {
+		c.NERMaxLen = c.MaxLen
 	}
 	if c.NERThreshold <= 0 {
 		c.NERThreshold = 0.5

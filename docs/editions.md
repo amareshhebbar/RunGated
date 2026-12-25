@@ -14,12 +14,13 @@ Rungated Free is open source under Apache 2.0 and has no limits on agents, reque
 | Agent rulebooks, Cedar policy, risk scoring | :material-check: | :material-check: |
 | Rule detection for secrets, PII, injection, exfiltration | :material-check: | :material-check: |
 | Your own ONNX models | :material-check: | :material-check: |
-| Released Rungated models | :material-check: | :material-check: |
+| Rungated guards and embedders, when released | :material-check: | :material-check: |
 | Console, approvals in the Console | :material-check: | :material-check: |
 | Automatic and manual containment | :material-check: | :material-check: |
 | Embedded store, Postgres | :material-check: | :material-check: |
 | Docker image, Helm chart | :material-check: | :material-check: |
 | Hash chained audit log, signed webhooks | :material-check: | :material-check: |
+| Rungated personal data models and judge, when released | | :material-check: |
 | Roles and tenant scoped API keys | | :material-check: |
 | Slack and email approvals | | :material-check: |
 | LLM judge for held actions | | :material-check: |
@@ -28,6 +29,21 @@ Rungated Free is open source under Apache 2.0 and has no limits on agents, reque
 | Forensic snapshots to S3 | | :material-check: |
 | Air gapped bundle | | :material-check: |
 | Support and SLA | | :material-check: |
+
+## Coming to Enterprise
+
+None of these exist yet. The first customers decide the order.
+
+| Feature | What it will do |
+| --- | --- |
+| Attack lab | Attack your agent on every change and show what got through |
+| Tool server scan | Check a new MCP server for hidden instructions before your agent reads it |
+| Agent finder | Find agents and tool servers in your network that security does not know about |
+| Rule replay | Try a new rulebook on past traffic before you turn it on |
+| Fast lane | Run the bigger models on a GPU. The goal is a check in under 10 ms |
+| Your own model | Tune a guard on your false alarms, inside your network |
+| SIEM feed | Send decisions to Splunk, Elastic, Microsoft Sentinel or Datadog |
+| Company sign in | SAML and OIDC |
 
 ## How the Free build treats Enterprise settings
 

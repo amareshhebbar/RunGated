@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RunGated models: which one to use</title>
+<meta name="description" content="Eight models from 22 million to 1.5 billion parameters. What each one does, what is free, and how we train and grade them.">
+<meta property="og:title" content="RunGated models: which one to use">
+<meta property="og:description" content="Eight models from 22 million to 1.5 billion parameters. What each one does, what is free, and how we train and grade them.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rungated.amareshhebbar.workers.dev/models.html">
+<meta property="og:image" content="https://rungated.amareshhebbar.workers.dev/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html">RunGated</a>
+  <nav aria-label="Main"><a href="you.html">You</a><a href="developers.html">Developers</a><a href="companies.html">Companies</a><a href="models.html" aria-current="page">Models</a><a href="plans.html">Plans</a><a href="investors.html">Investors</a><a data-docs href="https://rungated.readthedocs.io">Docs</a><a class="get" href="https://github.com/amareshhebbar/RunGated">GitHub</a></nav>
+</header>
+<main id="main">
+<section class="pagehead lime">
+  <h1 class="fit"><span class="l">Rules know <br class="ph">tricks.</span> <span class="l">Models <br class="ph">read.</span></h1>
+  <div class="head-foot">
+  <p class="lead">Rules catch the attacks we have seen. Models are for the ones we have not. We are making eight, from tiny to large. None is out yet, and this page will say so until one is.</p>
+  <div class="btns"><a class="btn" href="#models-table">Compare all eight</a><a class="btn line" data-docs="/en/latest/models/your_own/" href="https://rungated.readthedocs.io/en/latest/models/your_own/">Use your own model today</a></div>
+  </div>
+  <div class="tick" aria-hidden="true"><div><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span></div><div><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span></div></div>
+</section>
+
+<section class="slab black">
+  <h2>What do you need?</h2>
+  <div class="tabs"><div role="tablist" aria-orientation="vertical"><button role="tab" type="button" id="need-t0" aria-controls="need-p0" aria-selected="true">One laptop</button><button role="tab" type="button" id="need-t1" aria-controls="need-p1" aria-selected="false">Many languages</button><button role="tab" type="button" id="need-t2" aria-controls="need-p2" aria-selected="false">The widest net</button><button role="tab" type="button" id="need-t3" aria-controls="need-p3" aria-selected="false">Private data</button><button role="tab" type="button" id="need-t4" aria-controls="need-p4" aria-selected="false">Too many holds</button></div><div class="panes"><div role="tabpanel" id="need-p0" aria-labelledby="need-t0"><p><strong>guard mini</strong> and <strong>embed mini</strong>. The smallest pair, for English text on a normal CPU. Start here if you are not sure.</p><div class="code copyable"><pre tabindex="0">tier1:
+  enabled: true
+  model: rungated-guard-mini
+embed:
+  enabled: true
+  model: rungated-embed-mini</pre></div></div><div role="tabpanel" id="need-p1" aria-labelledby="need-t1"><p><strong>guard small</strong> and <strong>embed multi</strong>. Attacks do not always come in English, so these two also learn from other languages.</p><div class="code copyable"><pre tabindex="0">tier1:
+  enabled: true
+  model: rungated-guard-small
+embed:
+  enabled: true
+  model: rungated-embed-multi</pre></div></div><div role="tabpanel" id="need-p2" aria-labelledby="need-t2"><p><strong>guard large</strong>. The biggest reader. It is slower, so give it a strong CPU and more time for each check.</p><div class="code copyable"><pre tabindex="0">tier1:
+  enabled: true
+  model: rungated-guard-large
+  timeout_ms: 2000</pre></div></div><div role="tabpanel" id="need-p3" aria-labelledby="need-t3"><p><strong>pii small</strong> or <strong>pii multi</strong>. They find names, addresses, IDs and accounts, so the gateway can take them out before they leave.</p><div class="code copyable"><pre tabindex="0">tier1:
+  enabled: true
+  ner_model: rungated-pii-small</pre></div></div><div role="tabpanel" id="need-p4" aria-labelledby="need-t4"><p><strong>judge</strong>. A small language model that reads a waiting action and gives a second opinion. You run it on your own server.</p><div class="code copyable"><pre tabindex="0">judge:
+  base_url: http://localhost:8000/v1
+  model: rungated-judge</pre></div></div></div></div>
+</section>
+
+<section class="slab chalk" id="models-table">
+  <h2>All eight</h2>
+  <div class="table tight eight" tabindex="0" role="region" aria-label="All models"><table><thead><tr><th>Model</th><th>What it does</th><th>Size</th><th>Languages</th><th>Plan</th><th>Status</th></tr></thead><tbody><tr><th>guard mini</th><td data-l="What it does">Finds hidden instructions</td><td data-l="Size">70M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>guard small</th><td data-l="What it does">The same, in more languages</td><td data-l="Size">280M</td><td data-l="Languages">Multilingual</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>guard large</th><td data-l="What it does">The same, with the most capacity</td><td data-l="Size">396M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>embed mini</th><td data-l="What it does">Finds text close to known attacks</td><td data-l="Size">22M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>embed multi</th><td data-l="What it does">The same, in more languages</td><td data-l="Size">118M</td><td data-l="Languages">Multilingual</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>pii small</th><td data-l="What it does">Finds personal data to hide</td><td data-l="Size">141M</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>pii multi</th><td data-l="What it does">The same, in six languages</td><td data-l="Size">280M</td><td data-l="Languages">EN FR DE NL ES IT</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>judge</th><td data-l="What it does">Reviews actions that wait</td><td data-l="Size">1.5B</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr></tbody></table></div>
+</section>
+
+<section class="slab lilac">
+  <h2>Seven ways to teach</h2>
+  <p class="lead">Same model, same data, seven methods. We publish the whole table, with the ones that lost.</p>
+  <ul class="list two">
+    <li><strong>Linear probe</strong><span>Only the last layer learns. The cheapest, and the bar for the rest.</span></li>
+    <li><strong>IA3</strong><span>Learns a few volume knobs inside the model.</span></li>
+    <li><strong>LoRA</strong><span>Adds small layers next to the frozen ones.</span></li>
+    <li><strong>rsLoRA</strong><span>LoRA, scaled to stay steady when those layers grow.</span></li>
+    <li><strong>PiSSA</strong><span>LoRA that starts from the model's strongest directions.</span></li>
+    <li><strong>DoRA</strong><span>LoRA that also learns how strong each part should be.</span></li>
+    <li><strong>Full tuning</strong><span>Every weight learns. Needs the most memory.</span></li>
+    <li><strong>For the judge</strong><span>LoRA, DoRA and QLoRA, which shrinks the frozen part to 4 bits.</span></li>
+  </ul>
+</section>
+
+<section class="slab violet">
+  <h2>The exam before a model ships</h2>
+  <ol class="steps">
+    <li><h3>New attacks</h3><p>It takes the InjecAgent and BIPIA tests, which we never train on. A guard has to clearly beat our rules, which catch 19% of the plain InjecAgent attacks.</p></li>
+    <li><h3>Clean text</h3><p>It may flag at most 1 in 100 normal documents. A guard that cries wolf gets switched off.</p></li>
+    <li><h3>A rival</h3><p>It sits in the same table as a public model from another team. If ours is worse, you will see that too.</p></li>
+  </ol>
+</section>
+
+<section class="slab pine">
+  <h2>A model is a guess</h2>
+  <div class="row">
+    <div class="txt"><h3>It will miss some</h3><p>Every detector does. So RunGated does not lean on them alone. The rulebook still says which tools, limits and addresses the agent may use.</p></div>
+    <div class="txt"><h3>You can check it</h3><p>Each model comes with its test table, its training data list and a checksum for every file. It runs inside your gateway, so your text stays with you.</p></div>
+  </div>
+  <div class="btns"><a class="btn" href="plans.html">See Free and Enterprise</a><a class="btn line" data-docs="/en/latest/models/overview/" href="https://rungated.readthedocs.io/en/latest/models/overview/">Read the model docs</a></div>
+</section>
+<footer class="slab foot" aria-label="Get RunGated">
+  <div class="foot-top">
+    <h2>Put up your gate</h2>
+    <div class="foot-get">
+      <div class="code copyable one"><pre tabindex="0">curl -fsSL https://github.com/amareshhebbar/rungated/releases/latest/download/install.sh | sh</pre></div>
+      <p>Linux and macOS. No account. Windows files are on the <a href="https://github.com/amareshhebbar/RunGated/releases/latest">releases page</a>.</p>
+    </div>
+    <nav aria-label="Footer"><a href="https://github.com/amareshhebbar/RunGated">GitHub</a><a data-docs href="https://rungated.readthedocs.io">Docs</a><a data-docs="/en/latest/results/" href="https://rungated.readthedocs.io/en/latest/results/">Results</a><a data-docs="/en/latest/security/limits/" href="https://rungated.readthedocs.io/en/latest/security/limits/">Limits</a><a data-mail href="mailto:hebbar.gvamaresh@gmail.com">hebbar.gvamaresh@gmail.com</a><span>Open source under Apache 2.0</span></nav>
+  </div>
+  <p class="bars" aria-hidden="true"><span><b>R</b></span><span><b>U</b></span><span><b>N</b></span><span><b>G</b></span><span><b>A</b></span><span><b>T</b></span><span><b>E</b></span><span><b>D</b></span></p>
+</footer>
+</main>
+<script src="config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

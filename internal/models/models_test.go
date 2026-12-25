@@ -22,17 +22,20 @@ func TestCatalog(t *testing.T) {
 			t.Fatalf("duplicate %s", m.ID)
 		}
 		seen[m.ID] = true
+		if !m.Local || m.Repo == "" {
+			t.Fatalf("%s: every model must be downloadable", m.ID)
+		}
 		if m.Tier == TierFree {
 			free++
-			if !m.Local || m.Repo == "" {
-				t.Fatalf("%s: free models must be downloadable", m.ID)
-			}
-		} else if m.Local {
-			t.Fatalf("%s: trial models are hosted only", m.ID)
+		} else if m.Tier != TierEnterprise {
+			t.Fatalf("%s: unexpected tier %s", m.ID, m.Tier)
+		}
+		if (m.Kind == KindClassifier || m.Kind == KindEmbed) != (m.Tier == TierFree) {
+			t.Fatalf("%s: guards and embedders are free, the rest is Enterprise", m.ID)
 		}
 	}
-	if free < 2 {
-		t.Fatal("need at least two free models")
+	if free != 5 {
+		t.Fatalf("want five free models, got %d", free)
 	}
 	if !strings.Contains(Table(), "rungated-embed-mini") {
 		t.Fatal("table")
@@ -53,6 +56,9 @@ func TestTrialLeft(t *testing.T) {
 	if _, ok := TrialLeft(TierTrial30, start, start.Add(29*24*time.Hour)); !ok {
 		t.Fatal("30 day trial ended early")
 	}
+	if _, ok := TrialLeft(TierEnterprise, start, start.Add(31*24*time.Hour)); ok {
+		t.Fatal("an Enterprise model must not stay open to free keys")
+	}
 	if d, ok := TrialLeft(TierFree, start, start.Add(9999*time.Hour)); !ok || d != -1 {
 		t.Fatal("free tier must never expire")
 	}
@@ -65,6 +71,8 @@ func TestPull(t *testing.T) {
 	man, _ := json.Marshal(Manifest{ID: "rungated-embed-mini", Files: []File{{Name: "model.int8.onnx", SHA256: sum(model)}, {Name: "tokenizer.json", SHA256: sum(tok)}}})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
+		case strings.Contains(r.URL.Path, "guard-large"), strings.Contains(r.URL.Path, "pii-small"):
+			http.NotFound(w, r)
 		case strings.HasSuffix(r.URL.Path, "/"+ManifestName):
 			w.Write(man)
 		case strings.HasSuffix(r.URL.Path, "/model.int8.onnx"):

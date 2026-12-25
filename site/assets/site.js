@@ -2,6 +2,7 @@
   var c = window.RUNGATED_SITE || {};
   function each(q, f) { Array.prototype.forEach.call(document.querySelectorAll(q), f); }
   each("[data-book]", function (a) { if (c.bookingUrl) a.href = c.bookingUrl; });
+  each(".top nav [aria-current]", function (a) { a.parentNode.scrollLeft = a.offsetLeft - a.parentNode.offsetLeft - 60; });
   each("[data-docs]", function (a) { if (c.docsUrl) a.href = c.docsUrl + (a.getAttribute("data-docs") || ""); });
   each("[data-mail]", function (a) { if (c.contactEmail) { a.href = "mailto:" + c.contactEmail; a.textContent = c.contactEmail; } });
 

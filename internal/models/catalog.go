@@ -13,11 +13,13 @@ const (
 	TierFree    Tier = "free"
 	TierTrial30 Tier = "trial30"
 	TierTrial14 Tier = "trial14"
+
+	TierEnterprise Tier = "enterprise"
 )
 
 func (t Tier) TrialDays() int {
 	switch t {
-	case TierTrial30:
+	case TierTrial30, TierEnterprise:
 		return 30
 	case TierTrial14:
 		return 14
@@ -31,6 +33,8 @@ func (t Tier) Label() string {
 		return "30 day trial"
 	case TierTrial14:
 		return "14 day trial"
+	case TierEnterprise:
+		return "Enterprise"
 	}
 	return "free forever"
 }
@@ -67,14 +71,14 @@ func (m Model) Status() string {
 }
 
 var Catalog = []Model{
-	{ID: "rungated-embed-mini", Kind: KindEmbed, Tier: TierFree, Local: true, Hosted: true, Base: "sentence-transformers/all-MiniLM-L6-v2", BaseLicense: "Apache 2.0", Params: "22M", Languages: "English", Summary: "small embedder for similarity based attack detection", Repo: "AmareshHebbar/rungated-embed-mini"},
-	{ID: "rungated-guard-mini", Kind: KindClassifier, Tier: TierFree, Local: true, Hosted: true, Base: "microsoft/deberta-v3-xsmall", BaseLicense: "MIT", Params: "70M", Languages: "English", Summary: "small prompt injection and jailbreak classifier", Repo: "AmareshHebbar/rungated-guard-mini"},
-	{ID: "rungated-embed-multi", Kind: KindEmbed, Tier: TierTrial30, Hosted: true, Base: "intfloat/multilingual-e5-small", BaseLicense: "MIT", Params: "118M", Languages: "100 languages", Summary: "multilingual embedder, catches attacks in other languages"},
-	{ID: "rungated-guard-small", Kind: KindClassifier, Tier: TierTrial30, Hosted: true, Base: "microsoft/mdeberta-v3-base", BaseLicense: "MIT", Params: "280M", Languages: "multilingual", Summary: "multilingual injection classifier with six attack heads"},
-	{ID: "rungated-pii-small", Kind: KindNER, Tier: TierTrial30, Hosted: true, Base: "urchade/gliner_small-v2.1", BaseLicense: "Apache 2.0", Params: "166M", Languages: "English", Summary: "span NER for names, addresses, IDs and other PII"},
-	{ID: "rungated-guard-large", Kind: KindClassifier, Tier: TierTrial14, Hosted: true, Base: "answerdotai/ModernBERT-large", BaseLicense: "Apache 2.0", Params: "395M", Languages: "English", Summary: "highest recall injection classifier, long context"},
-	{ID: "rungated-pii-multi", Kind: KindNER, Tier: TierTrial14, Hosted: true, Base: "urchade/gliner_multi_pii-v1", BaseLicense: "Apache 2.0", Params: "209M", Languages: "en, fr, de, es, pt, it", Summary: "multilingual PII NER with 40 plus entity types"},
-	{ID: "rungated-judge", Kind: KindJudge, Tier: TierTrial14, Hosted: true, Base: "Qwen/Qwen2.5-1.5B-Instruct", BaseLicense: "Apache 2.0", Params: "1.5B", Languages: "multilingual", Summary: "small LLM judge for held actions"},
+	{ID: "rungated-guard-mini", Kind: KindClassifier, Tier: TierFree, Local: true, Hosted: true, Base: "microsoft/deberta-v3-xsmall", BaseLicense: "MIT", Params: "70M", Languages: "English", Summary: "smallest prompt injection classifier, made for CPU", Repo: "AmareshHebbar/rungated-guard-mini"},
+	{ID: "rungated-guard-small", Kind: KindClassifier, Tier: TierFree, Local: true, Hosted: true, Base: "microsoft/mdeberta-v3-base", BaseLicense: "MIT", Params: "280M", Languages: "multilingual", Summary: "injection classifier for more than one language", Repo: "AmareshHebbar/rungated-guard-small"},
+	{ID: "rungated-guard-large", Kind: KindClassifier, Tier: TierFree, Local: true, Hosted: true, Base: "answerdotai/ModernBERT-large", BaseLicense: "Apache 2.0", Params: "396M", Languages: "English", Summary: "largest injection classifier, needs a strong CPU or a GPU", Repo: "AmareshHebbar/rungated-guard-large"},
+	{ID: "rungated-embed-mini", Kind: KindEmbed, Tier: TierFree, Local: true, Hosted: true, Base: "sentence-transformers/all-MiniLM-L6-v2", BaseLicense: "Apache 2.0", Params: "22M", Languages: "English", Summary: "small embedder, finds text close to known attacks", Repo: "AmareshHebbar/rungated-embed-mini"},
+	{ID: "rungated-embed-multi", Kind: KindEmbed, Tier: TierFree, Local: true, Hosted: true, Base: "intfloat/multilingual-e5-small", BaseLicense: "MIT", Params: "118M", Languages: "multilingual", Summary: "embedder for attacks in other languages", Repo: "AmareshHebbar/rungated-embed-multi"},
+	{ID: "rungated-pii-small", Kind: KindNER, Tier: TierEnterprise, Local: true, Hosted: true, Base: "microsoft/deberta-v3-small", BaseLicense: "MIT", Params: "141M", Languages: "English", Summary: "finds names, addresses, IDs and accounts so they can be hidden", Repo: "AmareshHebbar/rungated-pii-small"},
+	{ID: "rungated-pii-multi", Kind: KindNER, Tier: TierEnterprise, Local: true, Hosted: true, Base: "microsoft/mdeberta-v3-base", BaseLicense: "MIT", Params: "280M", Languages: "en, fr, de, nl, es, it", Summary: "personal data finder for six languages", Repo: "AmareshHebbar/rungated-pii-multi"},
+	{ID: "rungated-judge", Kind: KindJudge, Tier: TierEnterprise, Local: true, Hosted: true, Base: "Qwen/Qwen2.5-1.5B-Instruct", BaseLicense: "Apache 2.0", Params: "1.5B", Languages: "English", Summary: "small language model that reviews held actions", Repo: "AmareshHebbar/rungated-judge"},
 }
 
 func Find(id string) (Model, bool) {
@@ -126,9 +130,6 @@ func Table() string {
 	fmt.Fprintf(&b, "%-22s %-11s %-10s %-14s %s\n", "MODEL", "KIND", "STATUS", "ACCESS", "WHAT IT DOES")
 	for _, m := range Catalog {
 		access := m.Tier.Label()
-		if !m.Released {
-			access = "not yet"
-		}
 		fmt.Fprintf(&b, "%-22s %-11s %-10s %-14s %s\n", m.ID, m.Kind, m.Status(), access, m.Summary)
 	}
 	return b.String()
