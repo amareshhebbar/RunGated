@@ -20,7 +20,7 @@ classifiers = [
 dependencies = ["httpx>=0.25"]
 
 [project.urls]
-Homepage = "https://rungated.pages.dev"
+Homepage = "https://rungated.amareshhebbar.workers.dev"
 Documentation = "https://rungated.readthedocs.io"
 
 [project.optional-dependencies]

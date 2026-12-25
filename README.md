@@ -11,7 +11,7 @@ curl -fsSL https://github.com/amareshhebbar/rungated/releases/latest/download/in
 rungated serve --dev
 ```
 
-Open http://localhost:8080 for the Console. [Website](https://rungated.pages.dev), [docs](https://rungated.readthedocs.io).
+Open http://localhost:8080 for the Console. [Website](https://rungated.amareshhebbar.workers.dev), [docs](https://rungated.readthedocs.io).
 
 Or build it with Go 1.25 or newer:
 
