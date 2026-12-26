@@ -155,6 +155,9 @@ func (p *Puller) Pull(ctx context.Context, id, dir string) (string, error) {
 	resp, err := p.get(ctx, m.Repo, ManifestName)
 	if err != nil {
 		if !m.Released {
+			if m.Beta {
+				return "", fmt.Errorf("%s is in beta and could not be downloaded, if you were given a token set HF_TOKEN: %w", id, err)
+			}
 			return "", fmt.Errorf("%s is not published yet, the rules work without it", id)
 		}
 		if m.Tier == TierEnterprise {

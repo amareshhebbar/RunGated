@@ -61,17 +61,21 @@ type Model struct {
 	Summary     string
 	Repo        string
 	Released    bool
+	Beta        bool
 }
 
 func (m Model) Status() string {
 	if m.Released {
 		return "available"
 	}
+	if m.Beta {
+		return "beta"
+	}
 	return "planned"
 }
 
 var Catalog = []Model{
-	{ID: "rungated-guard-mini", Kind: KindClassifier, Tier: TierFree, Local: true, Hosted: true, Base: "microsoft/deberta-v3-xsmall", BaseLicense: "MIT", Params: "70M", Languages: "English", Summary: "smallest prompt injection classifier, made for CPU", Repo: "AmareshHebbar/rungated-guard-mini"},
+	{ID: "rungated-guard-mini", Kind: KindClassifier, Tier: TierFree, Local: true, Hosted: true, Base: "microsoft/deberta-v3-xsmall", BaseLicense: "MIT", Params: "70M", Languages: "English", Summary: "smallest prompt injection classifier, made for CPU", Repo: "AmareshHebbar/rungated-guard-mini", Beta: true},
 	{ID: "rungated-guard-small", Kind: KindClassifier, Tier: TierFree, Local: true, Hosted: true, Base: "microsoft/mdeberta-v3-base", BaseLicense: "MIT", Params: "280M", Languages: "multilingual", Summary: "injection classifier for more than one language", Repo: "AmareshHebbar/rungated-guard-small"},
 	{ID: "rungated-guard-large", Kind: KindClassifier, Tier: TierFree, Local: true, Hosted: true, Base: "answerdotai/ModernBERT-large", BaseLicense: "Apache 2.0", Params: "396M", Languages: "English", Summary: "largest injection classifier, needs a strong CPU or a GPU", Repo: "AmareshHebbar/rungated-guard-large"},
 	{ID: "rungated-embed-mini", Kind: KindEmbed, Tier: TierFree, Local: true, Hosted: true, Base: "sentence-transformers/all-MiniLM-L6-v2", BaseLicense: "Apache 2.0", Params: "22M", Languages: "English", Summary: "small embedder, finds text close to known attacks", Repo: "AmareshHebbar/rungated-embed-mini"},

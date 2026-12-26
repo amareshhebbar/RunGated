@@ -7,7 +7,7 @@ description: Download the free models and run them inside the gateway.
 Models run inside the gateway process on CPU. Text never leaves your machine.
 
 !!! note
-    No Rungated model is out yet. `rungated models pull` says so until one is published. The same steps work today with [your own model](your_own.md).
+    `rungated-guard-mini` is in beta. It still flags about 3 in 100 clean documents, so start in `observe` mode. During the private beta, set `HF_TOKEN` to the token you were given. The same steps work with [your own model](your_own.md).
 
 <div class="steps" markdown>
 
@@ -28,7 +28,6 @@ CGO_ENABLED=1 go build -tags onnx -o bin/rungated ./cmd/rungated
 ### Download the models
 
 ```bash
-rungated models pull rungated-embed-mini
 rungated models pull rungated-guard-mini
 ```
 
@@ -37,9 +36,6 @@ Files go to `~/.local/share/rungated/models`. Set `RUNGATED_MODELS_DIR` to chang
 ### Turn them on
 
 ```yaml
-embed:
-  enabled: true
-  model: rungated-embed-mini
 tier1:
   enabled: true
   model: rungated-guard-mini
@@ -58,6 +54,14 @@ tier1:
 Bigger models need more time. Set `tier1.timeout_ms` when you use `rungated-guard-large`.
 
 Start the gateway. The log shows `local models loaded`.
+
+### Test it
+
+```bash
+python3 examples/try_models/try_guard.py
+```
+
+It sends four clean texts and four attacks and prints the verdict and the time for each. Add your own texts to `CASES`.
 
 </div>
 

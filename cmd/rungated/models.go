@@ -20,6 +20,7 @@ func modelsCmd(args []string) {
 		fmt.Print(models.Table())
 		fmt.Println()
 		fmt.Println("available models run on your machine: rungated models pull ID")
+		fmt.Println("beta models work, but still raise more false alarms than we accept. Log first, block later.")
 		fmt.Println("planned models are still in training. The rules work without any model, and you can load your own ONNX model today.")
 	case "pull":
 		fs := flag.NewFlagSet("models pull", flag.ExitOnError)

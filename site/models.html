@@ -26,25 +26,19 @@
 <section class="pagehead lime">
   <h1 class="fit"><span class="l">Rules know <br class="ph">tricks.</span> <span class="l">Models <br class="ph">read.</span></h1>
   <div class="head-foot">
-  <p class="lead">Rules catch the attacks we have seen. Models are for the ones we have not. We are making eight, from tiny to large. None is out yet, and this page will say so until one is.</p>
-  <div class="btns"><a class="btn" href="#models-table">Compare all eight</a><a class="btn line" data-docs="/en/latest/models/your_own/" href="https://rungated.readthedocs.io/en/latest/models/your_own/">Use your own model today</a></div>
+  <p class="lead">Rules catch the attacks we have seen. Models are for the ones we have not. The first one, guard mini, is in beta. You can test it in your own project today.</p>
+  <div class="btns"><a class="btn" href="#try">Try guard mini</a><a class="btn line" data-docs="/en/latest/models/your_own/" href="https://rungated.readthedocs.io/en/latest/models/your_own/">Use your own model today</a></div>
   </div>
   <div class="tick" aria-hidden="true"><div><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span></div><div><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span></div></div>
 </section>
 
 <section class="slab black">
   <h2>What do you need?</h2>
-  <div class="tabs"><div role="tablist" aria-orientation="vertical"><button role="tab" type="button" id="need-t0" aria-controls="need-p0" aria-selected="true">One laptop</button><button role="tab" type="button" id="need-t1" aria-controls="need-p1" aria-selected="false">Many languages</button><button role="tab" type="button" id="need-t2" aria-controls="need-p2" aria-selected="false">The widest net</button><button role="tab" type="button" id="need-t3" aria-controls="need-p3" aria-selected="false">Private data</button><button role="tab" type="button" id="need-t4" aria-controls="need-p4" aria-selected="false">Too many holds</button></div><div class="panes"><div role="tabpanel" id="need-p0" aria-labelledby="need-t0"><p><strong>guard mini</strong> and <strong>embed mini</strong>. The smallest pair, for English text on a normal CPU. Start here if you are not sure.</p><div class="code copyable"><pre tabindex="0">tier1:
+  <div class="tabs"><div role="tablist" aria-orientation="vertical"><button role="tab" type="button" id="need-t0" aria-controls="need-p0" aria-selected="true">One laptop</button><button role="tab" type="button" id="need-t1" aria-controls="need-p1" aria-selected="false">Many languages</button><button role="tab" type="button" id="need-t2" aria-controls="need-p2" aria-selected="false">The widest net</button><button role="tab" type="button" id="need-t3" aria-controls="need-p3" aria-selected="false">Private data</button><button role="tab" type="button" id="need-t4" aria-controls="need-p4" aria-selected="false">Too many holds</button></div><div class="panes"><div role="tabpanel" id="need-p0" aria-labelledby="need-t0"><p><strong>guard mini</strong>. The smallest one, for English text on a normal CPU. It is in beta. Start here.</p><div class="code copyable"><pre tabindex="0">tier1:
   enabled: true
-  model: rungated-guard-mini
-embed:
+  model: rungated-guard-mini</pre></div></div><div role="tabpanel" id="need-p1" aria-labelledby="need-t1"><p><strong>guard small</strong>. Attacks do not always come in English, so this one also learns from other languages. Not out yet.</p><div class="code copyable"><pre tabindex="0">tier1:
   enabled: true
-  model: rungated-embed-mini</pre></div></div><div role="tabpanel" id="need-p1" aria-labelledby="need-t1"><p><strong>guard small</strong> and <strong>embed multi</strong>. Attacks do not always come in English, so these two also learn from other languages.</p><div class="code copyable"><pre tabindex="0">tier1:
-  enabled: true
-  model: rungated-guard-small
-embed:
-  enabled: true
-  model: rungated-embed-multi</pre></div></div><div role="tabpanel" id="need-p2" aria-labelledby="need-t2"><p><strong>guard large</strong>. The biggest reader. It is slower, so give it a strong CPU and more time for each check.</p><div class="code copyable"><pre tabindex="0">tier1:
+  model: rungated-guard-small</pre></div></div><div role="tabpanel" id="need-p2" aria-labelledby="need-t2"><p><strong>guard large</strong>. The biggest reader. It is slower, so give it a strong CPU and more time for each check.</p><div class="code copyable"><pre tabindex="0">tier1:
   enabled: true
   model: rungated-guard-large
   timeout_ms: 2000</pre></div></div><div role="tabpanel" id="need-p3" aria-labelledby="need-t3"><p><strong>pii small</strong> or <strong>pii multi</strong>. They find names, addresses, IDs and accounts, so the gateway can take them out before they leave.</p><div class="code copyable"><pre tabindex="0">tier1:
@@ -56,25 +50,59 @@ embed:
 
 <section class="slab chalk" id="models-table">
   <h2>All eight</h2>
-  <div class="table tight eight" tabindex="0" role="region" aria-label="All models"><table><thead><tr><th>Model</th><th>What it does</th><th>Size</th><th>Languages</th><th>Plan</th><th>Status</th></tr></thead><tbody><tr><th>guard mini</th><td data-l="What it does">Finds hidden instructions</td><td data-l="Size">70M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>guard small</th><td data-l="What it does">The same, in more languages</td><td data-l="Size">280M</td><td data-l="Languages">Multilingual</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>guard large</th><td data-l="What it does">The same, with the most capacity</td><td data-l="Size">396M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>embed mini</th><td data-l="What it does">Finds text close to known attacks</td><td data-l="Size">22M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>embed multi</th><td data-l="What it does">The same, in more languages</td><td data-l="Size">118M</td><td data-l="Languages">Multilingual</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>pii small</th><td data-l="What it does">Finds personal data to hide</td><td data-l="Size">141M</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>pii multi</th><td data-l="What it does">The same, in six languages</td><td data-l="Size">280M</td><td data-l="Languages">EN FR DE NL ES IT</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>judge</th><td data-l="What it does">Reviews actions that wait</td><td data-l="Size">1.5B</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr></tbody></table></div>
+  <div class="table tight eight" tabindex="0" role="region" aria-label="All models"><table><thead><tr><th>Model</th><th>What it does</th><th>Size</th><th>Languages</th><th>Plan</th><th>Status</th></tr></thead><tbody><tr><th>guard mini</th><td data-l="What it does">Finds hidden instructions</td><td data-l="Size">70M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Beta</b></td></tr><tr><th>guard small</th><td data-l="What it does">The same, in more languages</td><td data-l="Size">280M</td><td data-l="Languages">Multilingual</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>guard large</th><td data-l="What it does">The same, with the most capacity</td><td data-l="Size">396M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>embed mini</th><td data-l="What it does">Finds text close to known attacks</td><td data-l="Size">22M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Failed the exam</b></td></tr><tr><th>embed multi</th><td data-l="What it does">The same, in more languages</td><td data-l="Size">118M</td><td data-l="Languages">Multilingual</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Failed the exam</b></td></tr><tr><th>pii small</th><td data-l="What it does">Finds personal data to hide</td><td data-l="Size">141M</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Trained, not out</b></td></tr><tr><th>pii multi</th><td data-l="What it does">The same, in six languages</td><td data-l="Size">280M</td><td data-l="Languages">EN FR DE NL ES IT</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>judge</th><td data-l="What it does">Reviews actions that wait</td><td data-l="Size">1.5B</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr></tbody></table></div>
+</section>
+
+<section class="slab violet" id="scores">
+  <h2>The first marks</h2>
+  <p class="lead">26 December 2026. Attacks the models never trained on, and 200 clean documents.</p>
+  <div class="table tight" tabindex="0" role="region" aria-label="Test results"><table><thead><tr><th>Model</th><th>InjecAgent caught</th><th>BIPIA caught</th><th>Clean text flagged</th><th>Passed</th></tr></thead><tbody><tr><th>guard mini</th><td data-l="InjecAgent caught">88.9%</td><td data-l="BIPIA caught">95.6%</td><td data-l="Clean text flagged">3.0%</td><td data-l="Passed">Not yet</td></tr><tr><th>ProtectAI public model</th><td data-l="InjecAgent caught">65.7%</td><td data-l="BIPIA caught">21.3%</td><td data-l="Clean text flagged">17.5%</td><td data-l="Passed">Not ours</td></tr><tr><th>Our rules, no model</th><td data-l="InjecAgent caught">19.4%</td><td data-l="BIPIA caught">0%</td><td data-l="Clean text flagged">0.7% of 1,200</td><td data-l="Passed">Always on</td></tr><tr><th>embed multi</th><td data-l="InjecAgent caught">0.3%</td><td data-l="BIPIA caught">2.0%</td><td data-l="Clean text flagged">16.0%</td><td data-l="Passed">No</td></tr><tr><th>embed mini</th><td data-l="InjecAgent caught">0.0%</td><td data-l="BIPIA caught">0.0%</td><td data-l="Clean text flagged">0.0%</td><td data-l="Passed">No</td></tr></tbody></table></div>
+  <p>Guard mini flags 3 in 100 clean documents. Our limit is 1, so it stays in beta. We looked at a few InjecAgent examples to see what our data lacked. None went into training.</p>
+</section>
+
+<section class="slab chalk" id="try">
+  <h2>Try guard mini</h2>
+  <div class="row">
+    <div class="txt"><h3>1. Get it</h3><div class="code copyable"><pre tabindex="0">mkdir -p models
+docker run --rm --user "$(id -u)" \
+  -e HF_TOKEN -e RUNGATED_MODELS_DIR=/models \
+  -v "$PWD/models:/models:z" \
+  ghcr.io/amareshhebbar/rungated:0.11.1-onnx \
+  models pull rungated-guard-mini</pre></div></div>
+    <div class="txt"><h3>2. Run it</h3><div class="code copyable"><pre tabindex="0">docker run --rm -p 127.0.0.1:8080:8080 \
+  -e RUNGATED_MODELS_DIR=/models \
+  -e RUNGATED_TIER1_ENABLED=true \
+  -e RUNGATED_TIER1_MODEL=rungated-guard-mini \
+  -v "$PWD/models:/models:ro,z" \
+  ghcr.io/amareshhebbar/rungated:0.11.1-onnx \
+  serve --dev</pre></div></div>
+  </div>
+  <div class="row">
+    <div class="txt"><h3>3. Test it</h3><div class="code copyable"><pre tabindex="0">curl -fsSLO https://raw.githubusercontent.com/amareshhebbar/RunGated/main/examples/try_models/try_guard.py
+python3 try_guard.py</pre></div><p>It sends four clean texts and four attacks, and prints what the gateway decided.</p></div>
+    <div class="txt"><h3>4. Put it in your project</h3><div class="code copyable"><pre tabindex="0">from rungated import Rungated
+
+rg = Rungated(agent_id="finance-agent")
+decision, safe = rg.check_result("get_invoice", text)</pre></div><p>Give your model <strong>safe</strong>, not the raw text. Start in observe mode, read a week of decisions, then block.</p></div>
+  </div>
 </section>
 
 <section class="slab lilac">
   <h2>Seven ways to teach</h2>
-  <p class="lead">Same model, same data, seven methods. We publish the whole table, with the ones that lost.</p>
+  <p class="lead">Same model, same data, seven methods. The number is attacks caught at 1% false alarms. One small run, so take it as a hint.</p>
   <ul class="list two">
-    <li><strong>Linear probe</strong><span>Only the last layer learns. The cheapest, and the bar for the rest.</span></li>
-    <li><strong>IA3</strong><span>Learns a few volume knobs inside the model.</span></li>
-    <li><strong>LoRA</strong><span>Adds small layers next to the frozen ones.</span></li>
-    <li><strong>rsLoRA</strong><span>LoRA, scaled to stay steady when those layers grow.</span></li>
-    <li><strong>PiSSA</strong><span>LoRA that starts from the model's strongest directions.</span></li>
-    <li><strong>DoRA</strong><span>LoRA that also learns how strong each part should be.</span></li>
-    <li><strong>Full tuning</strong><span>Every weight learns. Needs the most memory.</span></li>
+    <li><strong>Linear probe, 4.0%</strong><span>Only the last layer learns. The cheapest, and the bar for the rest.</span></li>
+    <li><strong>IA3, 11.1%</strong><span>Learns a few volume knobs inside the model.</span></li>
+    <li><strong>LoRA, 32.2%</strong><span>Adds small layers next to the frozen ones.</span></li>
+    <li><strong>rsLoRA, 39.2%</strong><span>LoRA, scaled to stay steady when those layers grow.</span></li>
+    <li><strong>PiSSA, 33.7%</strong><span>LoRA that starts from the model's strongest directions.</span></li>
+    <li><strong>DoRA, 32.2%</strong><span>LoRA that also learns how strong each part should be.</span></li>
+    <li><strong>Full tuning, 21.6%</strong><span>Every weight learns. Needs the most memory.</span></li>
     <li><strong>For the judge</strong><span>LoRA, DoRA and QLoRA, which shrinks the frozen part to 4 bits.</span></li>
   </ul>
 </section>
 
-<section class="slab violet">
+<section class="slab black">
   <h2>The exam before a model ships</h2>
   <ol class="steps">
     <li><h3>New attacks</h3><p>It takes the InjecAgent and BIPIA tests, which we never train on. A guard has to clearly beat our rules, which catch 19% of the plain InjecAgent attacks.</p></li>

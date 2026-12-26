@@ -1,5 +1,9 @@
 # Changelog
 
+## Next
+
+`rungated-guard-mini` is in beta, with real scores in the docs and on the website. `rungated models list` shows beta models. `examples/try_models` checks a running gateway with four clean texts and four attacks.
+
 ## 0.11.1
 
 `tier1.ner_model` loads a personal data model by name, and `RUNGATED_TIER1_MODEL` and `RUNGATED_TIER1_NER_MODEL` do the same from the environment. The model list has eight planned models, five free and three for Enterprise. Package pages link to the real website and docs.

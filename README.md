@@ -75,11 +75,12 @@ Rules catch the known patterns. Models are for the paraphrased, translated and n
 
 | Model | Kind | Status |
 | --- | --- | --- |
-| `rungated-guard-mini`, `guard-small`, `guard-large` | injection classifiers | not out yet, will be free |
-| `rungated-embed-mini`, `embed-multi` | embedders | not out yet, will be free |
+| `rungated-guard-mini` | injection classifier | beta, free, [scores](docs/models/overview.md#scores) |
+| `rungated-guard-small`, `guard-large` | injection classifiers | not out yet, will be free |
+| `rungated-embed-mini`, `embed-multi` | embedders | failed our test, not released |
 | `rungated-pii-small`, `pii-multi`, `rungated-judge` | personal data and review models | not out yet, Enterprise |
 
-`rungated models list` shows what you can download today. Until they are out you can load your own ONNX classifier, NER model or embedder. The training code and the evaluation are the same ones described in the docs.
+`rungated models list` shows what you can download today. You can also load your own ONNX classifier, NER model or embedder. The training code and the evaluation are the same ones described in the docs.
 
 ## Free and Enterprise
 

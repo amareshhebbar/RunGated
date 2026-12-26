@@ -4,7 +4,7 @@ description: What Rungated stops, what it misses, and how to repeat every number
 
 # Results
 
-These numbers use the built in rules only. No Rungated model is published yet, so none is counted here.
+These numbers use the built in rules only. The first model, `rungated-guard-mini`, is in beta. Its scores are on the [models page](models/overview.md#scores).
 
 ## Recorded agent attacks
 

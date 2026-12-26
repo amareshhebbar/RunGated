@@ -110,3 +110,18 @@ func TestPull(t *testing.T) {
 		t.Fatalf("want checksum error, got %v", err)
 	}
 }
+
+func TestBetaModel(t *testing.T) {
+	m, _ := Find("rungated-guard-mini")
+	if m.Status() != "beta" || !strings.Contains(Table(), "beta") {
+		t.Fatalf("status %s", m.Status())
+	}
+	srv := httptest.NewServer(http.NotFoundHandler())
+	defer srv.Close()
+	old := HubURL
+	HubURL = srv.URL
+	defer func() { HubURL = old }()
+	if _, err := (&Puller{}).Pull(context.Background(), m.ID, t.TempDir()); err == nil || !strings.Contains(err.Error(), "HF_TOKEN") {
+		t.Fatalf("want a hint about the token, got %v", err)
+	}
+}
