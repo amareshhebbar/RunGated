@@ -15,7 +15,10 @@ import (
 	"github.com/amareshhebbar/rungated/internal/models"
 )
 
-const localModelTimeout = 500 * time.Millisecond
+const (
+	localModelTimeout = 500 * time.Millisecond
+	localModelPerKB   = 120 * time.Millisecond
+)
 
 func checkCloudModel(id string, kind models.Kind) error {
 	if id == "" {
@@ -92,7 +95,41 @@ func combine(list []detect.Classifier) detect.Classifier {
 	return &detect.MaxClassifier{List: list}
 }
 
+func (a *App) hold(l *lease, model any) {
+	if l == nil {
+		return
+	}
+	if c, ok := model.(interface{ Close() }); ok {
+		l.close = c.Close
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	a.closers = append(a.closers, cancel)
+	go l.watch(ctx, time.Hour)
+}
+
+func (a *App) unseal(cfg *config.Config, id string, man *models.Manifest, oc *onnx.Config) (*lease, error) {
+	if man == nil || !man.Sealed {
+		return nil, nil
+	}
+	if edition.Unseal == nil {
+		return nil, fmt.Errorf("%s is locked and only opens in Rungated Enterprise", id)
+	}
+	o, err := edition.Unseal(cfg, models.Path("", id))
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", id, err)
+	}
+	if oc.Data == nil {
+		oc.Data = map[string][]byte{}
+	}
+	for k, v := range o.Files {
+		oc.Data[k] = v
+	}
+	slog.Info("locked model opened in memory", "model", id, "licence_ends", o.Until.Format("2 January 2006"))
+	return &lease{until: o.Until, check: o.Check, now: time.Now}, nil
+}
+
 func (a *App) setupModels(cfg *config.Config) error {
+	var clsLease, nerLease *lease
 	oc := onnx.Config{LibraryPath: cfg.Tier1.LibraryPath, PoolSize: cfg.Tier1.PoolSize, Threads: cfg.Tier1.Threads, MaxLen: cfg.Tier1.MaxLen, Stride: cfg.Tier1.Stride, MaxWindows: cfg.Tier1.MaxWindows, InjectionIndex: cfg.Tier1.InjectionIndex, NERThreshold: cfg.Tier1.NERThreshold, Temperature: cfg.Tier1.Temperature}
 	var clsRuntime, embRuntime models.Runtime
 	if cfg.Tier1.Enabled && cfg.Tier1.ClassifierPath == "" && cfg.Tier1.Model != "" {
@@ -106,6 +143,10 @@ func (a *App) setupModels(cfg *config.Config) error {
 		}
 		cfg.Tier1.ClassifierPath = f
 		if man, err := models.Installed("", m.ID); err == nil {
+			if clsLease, err = a.unseal(cfg, m.ID, man, &oc); err != nil {
+				slog.Error("the guard model is off, the rules and the rulebook still work", "reason", err)
+				cfg.Tier1.ClassifierPath = ""
+			}
 			clsRuntime = man.Runtime
 			if oc.MaxLen == 0 {
 				oc.MaxLen = clsRuntime.MaxLen
@@ -114,7 +155,7 @@ func (a *App) setupModels(cfg *config.Config) error {
 				oc.Stride = clsRuntime.Stride
 			}
 			if oc.MaxWindows == 0 {
-				oc.MaxWindows = clsRuntime.MaxWindows
+				oc.MaxWindows = max(clsRuntime.MaxWindows, 128)
 			}
 		}
 	}
@@ -132,6 +173,10 @@ func (a *App) setupModels(cfg *config.Config) error {
 			cfg.Tier1.NERTokenizerPath = filepath.Join(filepath.Dir(f), "tokenizer.json")
 		}
 		if man, err := models.Installed("", m.ID); err == nil {
+			if nerLease, err = a.unseal(cfg, m.ID, man, &oc); err != nil {
+				slog.Error("the personal data model is off, the rules still work", "reason", err)
+				cfg.Tier1.NERPath = ""
+			}
 			oc.NERMaxLen = man.Runtime.MaxLen
 			if oc.NERThreshold == 0 {
 				oc.NERThreshold = man.Runtime.Threshold
@@ -164,7 +209,16 @@ func (a *App) setupModels(cfg *config.Config) error {
 		if err != nil {
 			return fmt.Errorf("local models: %w", err)
 		}
+		oc.Data = nil
 		a.closers = append(a.closers, m.Close)
+		a.hold(clsLease, m.Classifier)
+		a.hold(nerLease, m.NER)
+		if clsLease != nil && m.Classifier != nil {
+			m.Classifier = &leasedClassifier{Classifier: m.Classifier, l: clsLease}
+		}
+		if nerLease != nil && m.NER != nil {
+			m.NER = &leasedNER{NER: m.NER, l: nerLease}
+		}
 		if m.Classifier != nil {
 			var c detect.Classifier = m.Classifier
 			if cfg.Tier1.Threshold <= 0 && clsRuntime.Threshold > 0 {
@@ -189,6 +243,7 @@ func (a *App) setupModels(cfg *config.Config) error {
 	}
 	if cfg.Tier1.Enabled || cfg.Embed.Enabled {
 		a.Detect.Tier1Timeout = localModelTimeout
+		a.Detect.Tier1PerKB = localModelPerKB
 	}
 	if cfg.Tier1.TimeoutMS > 0 {
 		a.Detect.Tier1Timeout = time.Duration(cfg.Tier1.TimeoutMS) * time.Millisecond

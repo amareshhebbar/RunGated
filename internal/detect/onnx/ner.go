@@ -95,7 +95,7 @@ func splitBIO(label string) (string, string) {
 
 func (n *NER) Extract(ctx context.Context, text string) ([]detect.Entity, error) {
 	var all []detect.Entity
-	for _, w := range makeWindows(n.tk, text, n.maxLen, n.stride, n.maxWin) {
+	for _, w := range spread(makeWindows(n.tk, text, n.maxLen, n.stride), n.maxWin) {
 		enc := n.tk.EncodeTruncated(w.text, n.maxLen)
 		if enc.Len() == 0 {
 			continue

@@ -19,6 +19,7 @@ type Edition struct {
 	Judge     func(cfg *config.Config) detect.Judge
 	Snapshots func(cfg *config.Config) contain.SnapshotStore
 	Notifiers func(a *App)
+	Unseal    func(cfg *config.Config, dir string) (*opened, error)
 	RBAC      bool
 }
 
@@ -26,7 +27,7 @@ var edition = Edition{Name: "free"}
 
 func EditionName() string { return edition.Name }
 
-const enterpriseContact = "hebbar.gvamaresh@gmail.com"
+const enterpriseContact = "https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md"
 
 var warned sync.Map
 

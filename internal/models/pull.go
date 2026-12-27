@@ -36,9 +36,13 @@ type Manifest struct {
 	License string  `json:"license"`
 	Runtime Runtime `json:"runtime"`
 	Files   []File  `json:"files"`
+	Sealed  bool    `json:"sealed,omitempty"`
 }
 
-const ManifestName = "rungated.json"
+const (
+	ManifestName = "rungated.json"
+	SealedSuffix = ".sealed"
+)
 
 var HubURL = hubURL()
 
@@ -89,14 +93,14 @@ func ModelFile(dir, id string) (string, error) {
 	}
 	var pick string
 	for _, f := range m.Files {
-		if strings.HasSuffix(f.Name, ".int8.onnx") {
-			pick = f.Name
+		if name := strings.TrimSuffix(f.Name, SealedSuffix); strings.HasSuffix(name, ".int8.onnx") {
+			pick = name
 		}
 	}
 	if pick == "" {
 		for _, f := range m.Files {
-			if strings.HasSuffix(f.Name, ".onnx") {
-				pick = f.Name
+			if name := strings.TrimSuffix(f.Name, SealedSuffix); strings.HasSuffix(name, ".onnx") {
+				pick = name
 				break
 			}
 		}
@@ -156,7 +160,7 @@ func (p *Puller) Pull(ctx context.Context, id, dir string) (string, error) {
 	if err != nil {
 		if !m.Released {
 			if m.Beta {
-				return "", fmt.Errorf("%s is in beta and could not be downloaded, if you were given a token set HF_TOKEN: %w", id, err)
+				return "", fmt.Errorf("%s is in private beta and comes with Enterprise, see https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md. If you were given a token, set HF_TOKEN: %w", id, err)
 			}
 			return "", fmt.Errorf("%s is not published yet, the rules work without it", id)
 		}

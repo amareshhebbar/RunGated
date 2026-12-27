@@ -38,6 +38,7 @@ type Engine struct {
 	Classifier          Classifier
 	NER                 NER
 	Tier1Timeout        time.Duration
+	Tier1PerKB          time.Duration
 	ClassifierThreshold float64
 	NERLabels           map[string]string
 	MaxScanBytes        int
@@ -154,6 +155,10 @@ func (e *Engine) Run(ctx context.Context, a *core.Action, m *manifest.Manifest) 
 			if e.Classifier != nil {
 				injTexts = append(injTexts, text)
 				injParts = append(injParts, i)
+				if h := HiddenText(text); h != "" {
+					injTexts = append(injTexts, h)
+					injParts = append(injParts, i)
+				}
 			}
 		}
 	}
@@ -170,7 +175,7 @@ func (e *Engine) Run(ctx context.Context, a *core.Action, m *manifest.Manifest) 
 		return res
 	}
 	start := time.Now()
-	tctx, cancel := context.WithTimeout(ctx, e.Tier1Timeout)
+	tctx, cancel := context.WithTimeout(ctx, e.tier1Budget(injTexts))
 	defer cancel()
 	var wg sync.WaitGroup
 	var mu sync.Mutex
@@ -184,7 +189,10 @@ func (e *Engine) Run(ctx context.Context, a *core.Action, m *manifest.Manifest) 
 			if err != nil {
 				res.Degraded = true
 				res.Errors = append(res.Errors, e.Classifier.Name()+": "+err.Error())
-				return
+				var part *PartialError
+				if !errors.As(err, &part) || len(probs) != len(injTexts) {
+					return
+				}
 			}
 			for k, pr := range probs {
 				if pr < e.ClassifierThreshold {

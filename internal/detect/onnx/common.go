@@ -14,7 +14,7 @@ type window struct {
 	byteOff int
 }
 
-func makeWindows(tk *tokenizer.Tokenizer, text string, maxLen, stride, maxWindows int) []window {
+func makeWindows(tk *tokenizer.Tokenizer, text string, maxLen, stride int) []window {
 	capacity := maxLen - tk.NumSpecial(false)
 	if capacity < 8 {
 		capacity = 8
@@ -56,10 +56,6 @@ func makeWindows(tk *tokenizer.Tokenizer, text string, maxLen, stride, maxWindow
 	}
 	if len(out) == 0 {
 		return []window{{text: text}}
-	}
-	if maxWindows > 0 && len(out) > maxWindows {
-		last := out[len(out)-1]
-		out = append(out[:maxWindows-1:maxWindows-1], last)
 	}
 	return out
 }

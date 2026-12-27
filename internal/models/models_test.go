@@ -16,7 +16,6 @@ import (
 
 func TestCatalog(t *testing.T) {
 	seen := map[string]bool{}
-	free := 0
 	for _, m := range Catalog {
 		if seen[m.ID] {
 			t.Fatalf("duplicate %s", m.ID)
@@ -25,17 +24,9 @@ func TestCatalog(t *testing.T) {
 		if !m.Local || m.Repo == "" {
 			t.Fatalf("%s: every model must be downloadable", m.ID)
 		}
-		if m.Tier == TierFree {
-			free++
-		} else if m.Tier != TierEnterprise {
-			t.Fatalf("%s: unexpected tier %s", m.ID, m.Tier)
+		if m.Tier != TierEnterprise {
+			t.Fatalf("%s: every Rungated model is part of Enterprise", m.ID)
 		}
-		if (m.Kind == KindClassifier || m.Kind == KindEmbed) != (m.Tier == TierFree) {
-			t.Fatalf("%s: guards and embedders are free, the rest is Enterprise", m.ID)
-		}
-	}
-	if free != 5 {
-		t.Fatalf("want five free models, got %d", free)
 	}
 	if !strings.Contains(Table(), "rungated-embed-mini") {
 		t.Fatal("table")

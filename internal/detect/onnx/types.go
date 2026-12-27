@@ -30,6 +30,7 @@ type Config struct {
 	NERThreshold       float64
 	NERMaxLen          int
 	Temperature        float64
+	Data               map[string][]byte
 }
 
 func (c Config) withDefaults() Config {
@@ -49,10 +50,10 @@ func (c Config) withDefaults() Config {
 		c.Stride = c.MaxLen / 4
 	}
 	if c.MaxWindows <= 0 {
-		c.MaxWindows = 8
+		c.MaxWindows = 128
 	}
 	if c.BatchSize <= 0 {
-		c.BatchSize = 8
+		c.BatchSize = 4
 	}
 	if c.NERMaxLen <= 0 {
 		c.NERMaxLen = c.MaxLen

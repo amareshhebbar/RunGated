@@ -11,7 +11,7 @@ import (
 
 const Embedded = "embedded"
 
-func tokenizerFor(explicit, modelPath string) (*tokenizer.Tokenizer, error) {
+func tokenizerFor(explicit, modelPath string, data map[string][]byte) (*tokenizer.Tokenizer, error) {
 	if explicit == Embedded || (explicit == "" && modelPath == Embedded) {
 		b, ok := embeddedFile("tokenizer.json")
 		if !ok {
@@ -22,6 +22,9 @@ func tokenizerFor(explicit, modelPath string) (*tokenizer.Tokenizer, error) {
 	path := explicit
 	if path == "" {
 		path = filepath.Join(filepath.Dir(modelPath), "tokenizer.json")
+	}
+	if b, ok := data[path]; ok {
+		return tokenizer.FromJSON(b)
 	}
 	tk, err := tokenizer.Load(path)
 	if err != nil {
@@ -40,11 +43,11 @@ func Load(cfg Config) (*Models, error) {
 	}
 	m := &Models{}
 	if cfg.ClassifierPath != "" {
-		tk, err := tokenizerFor(cfg.TokenizerPath, cfg.ClassifierPath)
+		tk, err := tokenizerFor(cfg.TokenizerPath, cfg.ClassifierPath, cfg.Data)
 		if err != nil {
 			return nil, err
 		}
-		src, err := resolveSource(cfg.ClassifierPath, "classifier.onnx")
+		src, err := resolveSource(cfg.ClassifierPath, "classifier.onnx", cfg.Data)
 		if err != nil {
 			m.Close()
 			return nil, err
@@ -62,7 +65,7 @@ func Load(cfg Config) (*Models, error) {
 		if ntk == "" {
 			ntk = cfg.TokenizerPath
 		}
-		tk, err := tokenizerFor(ntk, cfg.NERPath)
+		tk, err := tokenizerFor(ntk, cfg.NERPath, cfg.Data)
 		if err != nil {
 			m.Close()
 			return nil, err
@@ -80,13 +83,17 @@ func Load(cfg Config) (*Models, error) {
 			if labelsPath == "" {
 				labelsPath = filepath.Join(filepath.Dir(cfg.NERPath), "labels.json")
 			}
-			lf, err = loadLabels(labelsPath)
+			if b, ok := cfg.Data[labelsPath]; ok {
+				lf, err = parseLabels(b)
+			} else {
+				lf, err = loadLabels(labelsPath)
+			}
 		}
 		if err != nil {
 			m.Close()
 			return nil, err
 		}
-		src, err := resolveSource(cfg.NERPath, "ner.onnx")
+		src, err := resolveSource(cfg.NERPath, "ner.onnx", cfg.Data)
 		if err != nil {
 			m.Close()
 			return nil, err
@@ -117,12 +124,12 @@ func Load(cfg Config) (*Models, error) {
 		}
 	}
 	if cfg.EmbedPath != "" {
-		tk, err := tokenizerFor(cfg.EmbedTokenizerPath, cfg.EmbedPath)
+		tk, err := tokenizerFor(cfg.EmbedTokenizerPath, cfg.EmbedPath, cfg.Data)
 		if err != nil {
 			m.Close()
 			return nil, err
 		}
-		e, err := newEmbedder(source{path: cfg.EmbedPath}, tk, cfg)
+		e, err := newEmbedder(source{path: cfg.EmbedPath, data: cfg.Data[cfg.EmbedPath]}, tk, cfg)
 		if err != nil {
 			m.Close()
 			return nil, fmt.Errorf("embedder %s: %w", cfg.EmbedPath, err)
@@ -133,9 +140,9 @@ func Load(cfg Config) (*Models, error) {
 	return m, nil
 }
 
-func resolveSource(path, embeddedName string) (source, error) {
+func resolveSource(path, embeddedName string, data map[string][]byte) (source, error) {
 	if path != Embedded {
-		return source{path: path}, nil
+		return source{path: path, data: data[path]}, nil
 	}
 	b, ok := embeddedFile(embeddedName)
 	if !ok {
