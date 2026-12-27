@@ -76,4 +76,4 @@ snapshots:
 
 ## Talk to us
 
-[Ask for a pilot](https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md).
+Email [rungated.ai@gmail.com](mailto:rungated.ai@gmail.com) for a pilot.

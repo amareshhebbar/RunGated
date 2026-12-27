@@ -4,7 +4,7 @@ Rungated is a security product, so we take reports seriously.
 
 ## Reporting a vulnerability
 
-[Report it in private on GitHub](https://github.com/amareshhebbar/RunGated/security/advisories/new). Do not open a public issue.
+Email [rungated.ai@gmail.com](mailto:rungated.ai@gmail.com?subject=Rungated%20security) with the subject "Rungated security". Do not open a public issue.
 
 Include the version (`rungated version`), what you did, what happened and what you expected. A proof of concept helps.
 

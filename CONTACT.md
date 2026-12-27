@@ -1,10 +1,10 @@
 # Contact
 
-This is the only page to change when the contact address changes. The website reads its address from `site/config.js`.
+Write to **[rungated.ai@gmail.com](mailto:rungated.ai@gmail.com)**.
 
-| You want | Do this |
+| You want | Subject |
 | --- | --- |
-| A pilot, Enterprise or access to a model | [Open a request](https://github.com/amareshhebbar/RunGated/issues/new?title=RunGated%20pilot). Issues are public, so leave out company secrets |
-| To talk in private | Message [Amaresh Hebbar on LinkedIn](https://www.linkedin.com/in/gvamaresh) |
-| To report a security problem | [Report it in private](https://github.com/amareshhebbar/RunGated/security/advisories/new) |
-| Help with the gateway | [Open an issue](https://github.com/amareshhebbar/RunGated/issues/new) |
+| A pilot or Enterprise | [RunGated pilot](mailto:rungated.ai@gmail.com?subject=RunGated%20pilot) |
+| Access to a model | [Access to guard mini](mailto:rungated.ai@gmail.com?subject=Access%20to%20guard%20mini) |
+| To report a security problem | [Rungated security](mailto:rungated.ai@gmail.com?subject=Rungated%20security). Do not open a public issue |
+| Help with the gateway | [Open an issue](https://github.com/amareshhebbar/RunGated/issues/new) on GitHub, so others can find the answer too |

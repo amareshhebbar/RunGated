@@ -32,4 +32,4 @@ The models are provided as is, without warranty of any kind. Rungated is not lia
 
 ## Questions and other terms
 
-For other terms or a custom model trained on your data, see https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md
+For other terms or a custom model trained on your data, write to rungated.ai@gmail.com

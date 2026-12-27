@@ -102,7 +102,7 @@ Rungated Free is the full gateway. Enterprise adds what a security team needs to
 | Air gapped bundle | | yes |
 | Support and SLA | | yes |
 
-Enterprise pilot and model access: [contact](CONTACT.md)
+Enterprise pilot and model access: [rungated.ai@gmail.com](mailto:rungated.ai@gmail.com)
 
 ## Docs
 

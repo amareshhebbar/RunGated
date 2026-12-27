@@ -94,7 +94,7 @@ func (c *Client) post(ctx context.Context, path, model string, body, out any) er
 		c.mu.Lock()
 		c.ended[model] = time.Now().Add(6 * time.Hour)
 		c.mu.Unlock()
-		slog.Warn("hosted model trial ended, using local models", "model", model, "contact", "https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md")
+		slog.Warn("hosted model trial ended, using local models", "model", model, "contact", "rungated.ai@gmail.com")
 		return &TrialEndedError{Model: model}
 	}
 	if resp.StatusCode != http.StatusOK {

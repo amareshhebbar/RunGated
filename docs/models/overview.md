@@ -24,7 +24,7 @@ Rules catch known attack patterns in microseconds. Models catch what rules miss:
 | `rungated-pii-multi` | personal data | mDeBERTa v3 base | 280M | en, fr, de, nl, es, it | Enterprise | not out yet |
 | `rungated-judge` | judge | Qwen2.5 1.5B Instruct | 1.5B | English | Enterprise | not out yet |
 
-The models are part of Enterprise. [Ask for access](https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md). The rules are free and work without a model.
+The models are part of Enterprise. Email [rungated.ai@gmail.com](mailto:rungated.ai@gmail.com) for access. The rules are free and work without a model.
 
 ## Scores
 

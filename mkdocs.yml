@@ -57,7 +57,7 @@ extra:
     - icon: fontawesome/brands/github
       link: https://github.com/amareshhebbar/RunGated
     - icon: material/email-outline
-      link: https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md
+      link: mailto:rungated.ai@gmail.com
 
 plugins:
   - search

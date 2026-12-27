@@ -160,7 +160,7 @@ func (p *Puller) Pull(ctx context.Context, id, dir string) (string, error) {
 	if err != nil {
 		if !m.Released {
 			if m.Beta {
-				return "", fmt.Errorf("%s is in private beta and comes with Enterprise, see https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md. If you were given a token, set HF_TOKEN: %w", id, err)
+				return "", fmt.Errorf("%s is in private beta and comes with Enterprise, write to rungated.ai@gmail.com. If you were given a token, set HF_TOKEN: %w", id, err)
 			}
 			return "", fmt.Errorf("%s is not published yet, the rules work without it", id)
 		}

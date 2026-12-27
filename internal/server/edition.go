@@ -27,7 +27,7 @@ var edition = Edition{Name: "free"}
 
 func EditionName() string { return edition.Name }
 
-const enterpriseContact = "https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md"
+const enterpriseContact = "rungated.ai@gmail.com"
 
 var warned sync.Map
 
