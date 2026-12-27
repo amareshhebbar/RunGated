@@ -146,7 +146,7 @@
   panels.forEach(function (p) {
     var n = 0;
     all("h1, h2, .duel h3, .who .big", p).forEach(function (h) {
-      if (p.classList.contains("gate")) return;
+      if (p.matches(".gate, .sieve")) return;
       (function split(node) {
         Array.prototype.slice.call(node.childNodes).forEach(function (c) {
           if (c.nodeType === 1) return split(c);
@@ -249,7 +249,7 @@
     var was = panels[at], now = panels[n], down = n > at;
     at = n;
     mark();
-    rail.style.color = now.matches(".gate, .duel") ? "#000" : getComputedStyle(now).color;
+    rail.style.color = now.matches(".gate, .duel, .sieve") ? "#000" : getComputedStyle(now).color;
     if (Math.round(window.scrollY / unit()) !== n) window.scrollTo(0, n * unit());
     now.scrollTop = down || !was ? 0 : now.scrollHeight;
     if (was && location.hash.length > 1 && location.hash.slice(1) !== now.id) history.replaceState(null, "", location.pathname + location.search);
@@ -341,5 +341,51 @@
   window.addEventListener("resize", function () { size(); fit(); window.scrollTo(0, at * unit()); });
   function start() { size(); fit(); if (!hash()) go(Math.round(window.scrollY / unit())); }
   size(); fit();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+  var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : null;
+  Promise.all([fonts, window.GATE && window.GATE.open]).then(start, start);
+})();
+(function () {
+  var box = document.querySelector(".sift");
+  if (!box) return;
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches, timers = [];
+  var lines = Array.prototype.map.call(box.querySelectorAll("button"), function (b) {
+    var s = b.querySelectorAll("strong");
+    return { b: b, a: s[0], z: s[1], ok: b.classList.contains("ok") };
+  });
+  function pad() { return parseFloat(getComputedStyle(box.parentNode.querySelector("h2")).paddingLeft); }
+  function ends(l) {
+    var half = l.a.parentNode.clientWidth, p = pad();
+    return { half: half, from: p, to: l.ok ? half + Math.min(p, 40) : half - l.a.offsetWidth - 10 };
+  }
+  function put(l, x, half) {
+    l.a.style.transform = "translateX(" + x + "px)";
+    l.z.style.transform = "translateX(" + (x - half) + "px)";
+  }
+  function rest(l) { var e = ends(l); put(l, e.from, e.half); l.b.classList.remove("set"); l.id = 0; }
+  function end(l) { var e = ends(l); put(l, e.to, e.half); l.b.classList.add("set"); }
+  function send(l) {
+    if (calm) { end(l); return; }
+    var e = ends(l), t0 = performance.now(), id = l.id = t0, span = l.ok ? 760 : 520;
+    l.b.classList.remove("set");
+    (function step(t) {
+      if (l.id !== id) return;
+      var k = Math.max(0, Math.min(1, (t - t0) / span)), z = l.ok ? (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(2 - 2 * k, 3) / 2) : k * k;
+      put(l, e.from + (e.to - e.from) * z, e.half);
+      if (k < 1) { requestAnimationFrame(step); return; }
+      l.b.classList.add("set");
+      if (!l.ok) l.a.parentNode.animate([{ transform: "none" }, { transform: "translateX(-22px)" }, { transform: "translateX(5px)" }, { transform: "none" }], { duration: 340, easing: "ease-out" });
+    })(t0);
+  }
+  lines.forEach(function (l) { l.b.addEventListener("click", function () { send(l); }); });
+  window.addEventListener("resize", function () { lines.forEach(function (l) { if (l.b.classList.contains("set")) end(l); else rest(l); }); });
+  document.addEventListener("panel", function (e) {
+    timers.forEach(clearTimeout);
+    timers = [];
+    if (!e.detail.contains(box)) return;
+    lines.forEach(function (l, i) {
+      if (calm) { end(l); return; }
+      rest(l);
+      timers.push(setTimeout(function () { send(l); }, 1150 + i * 620));
+    });
+  });
 })();
