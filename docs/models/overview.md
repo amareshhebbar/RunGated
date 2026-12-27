@@ -1,5 +1,5 @@
 ---
-description: Guard mini is in beta. See its real scores, or bring your own ONNX model.
+description: Guard mini is in private beta. See its real scores, or bring your own ONNX model.
 ---
 
 # Models
@@ -15,16 +15,16 @@ Rules catch known attack patterns in microseconds. Models catch what rules miss:
 
 | Model | Kind | Base | Parameters | Languages | Plan | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `rungated-guard-mini` | classifier | DeBERTa v3 xsmall | 70M | English | Free | **beta** |
-| `rungated-guard-small` | classifier | mDeBERTa v3 base | 280M | multilingual | Free | not out yet |
-| `rungated-guard-large` | classifier | ModernBERT large | 396M | English | Free | not out yet |
-| `rungated-embed-mini` | embedder | MiniLM L6 v2 | 22M | English | Free | failed our test |
-| `rungated-embed-multi` | embedder | Multilingual E5 small | 118M | multilingual | Free | failed our test |
+| `rungated-guard-mini` | classifier | DeBERTa v3 xsmall | 70M | English | Enterprise | **private beta** |
+| `rungated-guard-small` | classifier | mDeBERTa v3 base | 280M | multilingual | Enterprise | not out yet |
+| `rungated-guard-large` | classifier | ModernBERT large | 396M | English | Enterprise | not out yet |
+| `rungated-embed-mini` | embedder | MiniLM L6 v2 | 22M | English | Enterprise | failed our test |
+| `rungated-embed-multi` | embedder | Multilingual E5 small | 118M | multilingual | Enterprise | failed our test |
 | `rungated-pii-small` | personal data | DeBERTa v3 small | 141M | English | Enterprise | trained, not out yet |
 | `rungated-pii-multi` | personal data | mDeBERTa v3 base | 280M | en, fr, de, nl, es, it | Enterprise | not out yet |
 | `rungated-judge` | judge | Qwen2.5 1.5B Instruct | 1.5B | English | Enterprise | not out yet |
 
-`rungated models list` always shows what can be downloaded today.
+The models are part of Enterprise. [Ask for access](https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md). The rules are free and work without a model.
 
 ## Scores
 
@@ -38,9 +38,17 @@ Measured on 26 December 2026. The attacks were never used in training.
 | `rungated-embed-mini` | 0.0% | 0.0% | 0.0% | 0.0% |
 
 !!! warning "Why guard mini is only a beta"
-    It flags 3.0% of clean text and our limit is 1%. 200 clean documents is a small set, so the real rate could be about 1% to 6%. We looked at a few InjecAgent examples to find what our data lacked. None were used in training, but it is no longer a fully blind test. In a text longer than about 2,400 tokens it reads the start and the end, not the middle.
+    It flags 3.0% of clean text and our limit is 1%. 200 clean documents is a small set, so the real rate could be about 1% to 6%. We looked at a few InjecAgent examples to find what our data lacked. None were used in training, but it is no longer a fully blind test.
 
 `rungated-pii-small` hid 99.0% of the personal data in 2,000 synthetic English documents. Real text will be harder.
+
+## Long and hidden text
+
+A long text is cut into parts that overlap, and the model reads every part, up to 128 of them. That is about 30,000 tokens. If a text is longer, or the time runs out, the gateway keeps the score it has and holds the action, so nothing unread passes as safe.
+
+Text that a web page hides from people is checked on its own. That covers CSS that hides text, comments, and alt, title and data attributes.
+
+On two cloud CPU cores a model of the size of guard mini took about 35 ms for 128 tokens, 0.6 seconds for 2,400 tokens and 3 seconds for 11,000 tokens. A part that was read before is not read again.
 
 ## Which one to use
 
@@ -64,7 +72,7 @@ A guard is published only if it clearly beats the rules on InjecAgent attacks it
 
 *   :material-laptop:{ .lg } **On your machine**
 
-    Free models, downloaded once, nothing leaves your network. Guard mini is in beta.
+    Encrypted model files and a licence. Nothing leaves your network.
 
     [:material-arrow-right: Open](local.md)
 
@@ -78,4 +86,4 @@ A guard is published only if it clearly beats the rules on InjecAgent attacks it
 
 ## Licence
 
-Rungated models will be free to run, including commercially. They may not be fine tuned, redistributed or offered as a hosted service. See the [Rungated Model License](https://github.com/amareshhebbar/rungated/blob/main/MODEL_LICENSE.md). Each base model keeps its own Apache 2.0 or MIT licence.
+Rungated models run while your Enterprise licence is valid. They may not be fine tuned, shared or offered as a hosted service. See the [Rungated Model License](https://github.com/amareshhebbar/rungated/blob/main/MODEL_LICENSE.md). Each base model keeps its own Apache 2.0 or MIT licence.

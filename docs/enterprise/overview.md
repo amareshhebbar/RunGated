@@ -76,4 +76,4 @@ snapshots:
 
 ## Talk to us
 
-Email hebbar.gvamaresh@gmail.com for a pilot.
+[Ask for a pilot](https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md).

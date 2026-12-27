@@ -14,13 +14,12 @@ Rungated Free is open source under Apache 2.0 and has no limits on agents, reque
 | Agent rulebooks, Cedar policy, risk scoring | :material-check: | :material-check: |
 | Rule detection for secrets, PII, injection, exfiltration | :material-check: | :material-check: |
 | Your own ONNX models | :material-check: | :material-check: |
-| Rungated guards and embedders, when released | :material-check: | :material-check: |
 | Console, approvals in the Console | :material-check: | :material-check: |
 | Automatic and manual containment | :material-check: | :material-check: |
 | Embedded store, Postgres | :material-check: | :material-check: |
 | Docker image, Helm chart | :material-check: | :material-check: |
 | Hash chained audit log, signed webhooks | :material-check: | :material-check: |
-| Rungated personal data models and judge, when released | | :material-check: |
+| Rungated models, in private beta | | :material-check: |
 | Roles and tenant scoped API keys | | :material-check: |
 | Slack and email approvals | | :material-check: |
 | LLM judge for held actions | | :material-check: |
@@ -59,4 +58,4 @@ prints `free` or `enterprise`.
 
 ## Get Enterprise
 
-Email hebbar.gvamaresh@gmail.com for a pilot.
+[Ask for a pilot](https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md).

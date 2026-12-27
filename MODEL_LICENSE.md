@@ -1,25 +1,30 @@
 # Rungated Model License
 
-Version 1.0, November 2026
+Version 1.1, December 2026
 
-This license covers the model weights, tokenizers and configuration files that Amaresh Hebbar ("Rungated") publishes as Rungated models, including every Hugging Face repository under AmareshHebbar whose name starts with rungated. It does not cover the Rungated source code, which is licensed separately.
+This license covers the model weights, tokenizers and configuration files that Amaresh Hebbar ("Rungated") provides as Rungated models. It does not cover the Rungated source code, which is licensed separately.
 
 ## You may
 
-1. Download the models and run them on any hardware you control, for any purpose, including commercial use.
-2. Run them inside Rungated or inside your own software.
-3. Use their outputs (scores, labels, embeddings) without restriction.
+1. Run the models on any hardware you control, inside Rungated Enterprise, for as long as your licence file is valid.
+2. Use their outputs (scores, labels) without restriction, also after the licence ends.
+3. Keep the encrypted files for backup. They do not work without a valid licence file.
 
 ## You may not
 
 1. Fine tune, retrain, distill, merge, quantize again or otherwise create a model derived from the weights.
-2. Publish, sell, sublicense or redistribute the weights or a derived model, alone or inside another product, except as an unmodified copy inside a Rungated release.
-3. Offer the models to third parties as a hosted or managed service.
-4. Remove or change this license or the attribution files that come with the models.
+2. Decrypt the weights, read them from memory, or get around the licence check.
+3. Publish, sell, sublicense, share or redistribute the weights, a derived model or your licence file, alone or inside another product.
+4. Offer the models to third parties as a hosted or managed service.
+5. Remove or change this license or the attribution files that come with the models.
+
+## When it ends
+
+When your Enterprise plan ends, your right to use the models ends too. Delete the model files and the licence file. The gateway, its rules and its rulebooks are open source and keep working.
 
 ## Upstream licenses
 
-Each model is built on a base model that has its own license (Apache 2.0 or MIT). Those licenses and their notices are included in each model repository and continue to apply to the parts they cover.
+Each model is built on a base model that has its own license (Apache 2.0 or MIT). Those licenses and their notices continue to apply to the parts they cover.
 
 ## No warranty
 
@@ -27,4 +32,4 @@ The models are provided as is, without warranty of any kind. Rungated is not lia
 
 ## Questions and other terms
 
-For fine tuning rights, redistribution or a custom model trained on your data, contact hebbar.gvamaresh@gmail.com.
+For other terms or a custom model trained on your data, see https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md

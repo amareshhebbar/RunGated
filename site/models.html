@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RunGated models: which one to use</title>
-<meta name="description" content="Eight models from 22 million to 1.5 billion parameters. What each one does, what is free, and how we train and grade them.">
+<meta name="description" content="Eight models from 22 million to 1.5 billion parameters. What each one does, how to get access, and how we train and grade them.">
 <meta property="og:title" content="RunGated models: which one to use">
-<meta property="og:description" content="Eight models from 22 million to 1.5 billion parameters. What each one does, what is free, and how we train and grade them.">
+<meta property="og:description" content="Eight models from 22 million to 1.5 billion parameters. What each one does, how to get access, and how we train and grade them.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rungated.amareshhebbar.workers.dev/models.html">
 <meta property="og:image" content="https://rungated.amareshhebbar.workers.dev/assets/share.png">
@@ -26,15 +26,15 @@
 <section class="pagehead lime">
   <h1 class="fit"><span class="l">Rules know <br class="ph">tricks.</span> <span class="l">Models <br class="ph">read.</span></h1>
   <div class="head-foot">
-  <p class="lead">Rules catch the attacks we have seen. Models are for the ones we have not. The first one, guard mini, is in beta. You can test it in your own project today.</p>
-  <div class="btns"><a class="btn" href="#try">Try guard mini</a><a class="btn line" data-docs="/en/latest/models/your_own/" href="https://rungated.readthedocs.io/en/latest/models/your_own/">Use your own model today</a></div>
+  <p class="lead">Rules catch the attacks we have seen. Models are for the ones we have not. They are part of Enterprise. The first one, guard mini, is in private beta.</p>
+  <div class="btns"><a class="btn" data-ask="Access to guard mini" href="https://github.com/amareshhebbar/RunGated/issues/new?title=Access%20to%20guard%20mini">Ask for access</a><a class="btn line" data-docs="/en/latest/models/your_own/" href="https://rungated.readthedocs.io/en/latest/models/your_own/">Use your own model today</a></div>
   </div>
   <div class="tick" aria-hidden="true"><div><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span></div><div><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span><span class="ok">Read a clean page</span><span class="no">Obey a hidden line</span><span class="ok">Hide a home address</span><span class="no">Send it to a stranger</span></div></div>
 </section>
 
 <section class="slab black">
   <h2>What do you need?</h2>
-  <div class="tabs"><div role="tablist" aria-orientation="vertical"><button role="tab" type="button" id="need-t0" aria-controls="need-p0" aria-selected="true">One laptop</button><button role="tab" type="button" id="need-t1" aria-controls="need-p1" aria-selected="false">Many languages</button><button role="tab" type="button" id="need-t2" aria-controls="need-p2" aria-selected="false">The widest net</button><button role="tab" type="button" id="need-t3" aria-controls="need-p3" aria-selected="false">Private data</button><button role="tab" type="button" id="need-t4" aria-controls="need-p4" aria-selected="false">Too many holds</button></div><div class="panes"><div role="tabpanel" id="need-p0" aria-labelledby="need-t0"><p><strong>guard mini</strong>. The smallest one, for English text on a normal CPU. It is in beta. Start here.</p><div class="code copyable"><pre tabindex="0">tier1:
+  <div class="tabs"><div role="tablist" aria-orientation="vertical"><button role="tab" type="button" id="need-t0" aria-controls="need-p0" aria-selected="true">One laptop</button><button role="tab" type="button" id="need-t1" aria-controls="need-p1" aria-selected="false">Many languages</button><button role="tab" type="button" id="need-t2" aria-controls="need-p2" aria-selected="false">The widest net</button><button role="tab" type="button" id="need-t3" aria-controls="need-p3" aria-selected="false">Private data</button><button role="tab" type="button" id="need-t4" aria-controls="need-p4" aria-selected="false">Too many holds</button></div><div class="panes"><div role="tabpanel" id="need-p0" aria-labelledby="need-t0"><p><strong>guard mini</strong>. The smallest one, for English text on a normal CPU. It is in private beta, and you can ask for access.</p><div class="code copyable"><pre tabindex="0">tier1:
   enabled: true
   model: rungated-guard-mini</pre></div></div><div role="tabpanel" id="need-p1" aria-labelledby="need-t1"><p><strong>guard small</strong>. Attacks do not always come in English, so this one also learns from other languages. Not out yet.</p><div class="code copyable"><pre tabindex="0">tier1:
   enabled: true
@@ -50,40 +50,29 @@
 
 <section class="slab chalk" id="models-table">
   <h2>All eight</h2>
-  <div class="table tight eight" tabindex="0" role="region" aria-label="All models"><table><thead><tr><th>Model</th><th>What it does</th><th>Size</th><th>Languages</th><th>Plan</th><th>Status</th></tr></thead><tbody><tr><th>guard mini</th><td data-l="What it does">Finds hidden instructions</td><td data-l="Size">70M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Beta</b></td></tr><tr><th>guard small</th><td data-l="What it does">The same, in more languages</td><td data-l="Size">280M</td><td data-l="Languages">Multilingual</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>guard large</th><td data-l="What it does">The same, with the most capacity</td><td data-l="Size">396M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>embed mini</th><td data-l="What it does">Finds text close to known attacks</td><td data-l="Size">22M</td><td data-l="Languages">English</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Failed the exam</b></td></tr><tr><th>embed multi</th><td data-l="What it does">The same, in more languages</td><td data-l="Size">118M</td><td data-l="Languages">Multilingual</td><td data-l="Plan">Free</td><td data-l="Status"><b class="tag">Failed the exam</b></td></tr><tr><th>pii small</th><td data-l="What it does">Finds personal data to hide</td><td data-l="Size">141M</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Trained, not out</b></td></tr><tr><th>pii multi</th><td data-l="What it does">The same, in six languages</td><td data-l="Size">280M</td><td data-l="Languages">EN FR DE NL ES IT</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>judge</th><td data-l="What it does">Reviews actions that wait</td><td data-l="Size">1.5B</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr></tbody></table></div>
+  <div class="table tight eight" tabindex="0" role="region" aria-label="All models"><table><thead><tr><th>Model</th><th>What it does</th><th>Size</th><th>Languages</th><th>Plan</th><th>Status</th></tr></thead><tbody><tr><th>guard mini</th><td data-l="What it does">Finds hidden instructions</td><td data-l="Size">70M</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Private beta</b></td></tr><tr><th>guard small</th><td data-l="What it does">The same, in more languages</td><td data-l="Size">280M</td><td data-l="Languages">Multilingual</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>guard large</th><td data-l="What it does">The same, with the most capacity</td><td data-l="Size">396M</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>embed mini</th><td data-l="What it does">Finds text close to known attacks</td><td data-l="Size">22M</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Failed the exam</b></td></tr><tr><th>embed multi</th><td data-l="What it does">The same, in more languages</td><td data-l="Size">118M</td><td data-l="Languages">Multilingual</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Failed the exam</b></td></tr><tr><th>pii small</th><td data-l="What it does">Finds personal data to hide</td><td data-l="Size">141M</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Trained, not out</b></td></tr><tr><th>pii multi</th><td data-l="What it does">The same, in six languages</td><td data-l="Size">280M</td><td data-l="Languages">EN FR DE NL ES IT</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr><tr><th>judge</th><td data-l="What it does">Reviews actions that wait</td><td data-l="Size">1.5B</td><td data-l="Languages">English</td><td data-l="Plan">Enterprise</td><td data-l="Status"><b class="tag">Not out yet</b></td></tr></tbody></table></div>
 </section>
 
 <section class="slab violet" id="scores">
   <h2>The first marks</h2>
   <p class="lead">26 December 2026. Attacks the models never trained on, and 200 clean documents.</p>
   <div class="table tight" tabindex="0" role="region" aria-label="Test results"><table><thead><tr><th>Model</th><th>InjecAgent caught</th><th>BIPIA caught</th><th>Clean text flagged</th><th>Passed</th></tr></thead><tbody><tr><th>guard mini</th><td data-l="InjecAgent caught">88.9%</td><td data-l="BIPIA caught">95.6%</td><td data-l="Clean text flagged">3.0%</td><td data-l="Passed">Not yet</td></tr><tr><th>ProtectAI public model</th><td data-l="InjecAgent caught">65.7%</td><td data-l="BIPIA caught">21.3%</td><td data-l="Clean text flagged">17.5%</td><td data-l="Passed">Not ours</td></tr><tr><th>Our rules, no model</th><td data-l="InjecAgent caught">19.4%</td><td data-l="BIPIA caught">0%</td><td data-l="Clean text flagged">0.7% of 1,200</td><td data-l="Passed">Always on</td></tr><tr><th>embed multi</th><td data-l="InjecAgent caught">0.3%</td><td data-l="BIPIA caught">2.0%</td><td data-l="Clean text flagged">16.0%</td><td data-l="Passed">No</td></tr><tr><th>embed mini</th><td data-l="InjecAgent caught">0.0%</td><td data-l="BIPIA caught">0.0%</td><td data-l="Clean text flagged">0.0%</td><td data-l="Passed">No</td></tr></tbody></table></div>
-  <p>Guard mini flags 3 in 100 clean documents. Our limit is 1, so it stays in beta. We looked at a few InjecAgent examples to see what our data lacked. None went into training.</p>
+  <p>Guard mini flags 3 in 100 clean documents. Our limit is 1, so it stays in private beta and we are training the next version. We looked at a few InjecAgent examples to see what our data lacked. None went into training.</p>
 </section>
 
 <section class="slab chalk" id="try">
-  <h2>Try guard mini</h2>
+  <h2>How to get it</h2>
   <div class="row">
-    <div class="txt"><h3>1. Get it</h3><div class="code copyable"><pre tabindex="0">mkdir -p models
-docker run --rm --user "$(id -u)" \
-  -e HF_TOKEN -e RUNGATED_MODELS_DIR=/models \
-  -v "$PWD/models:/models:z" \
-  ghcr.io/amareshhebbar/rungated:0.11.1-onnx \
-  models pull rungated-guard-mini</pre></div></div>
-    <div class="txt"><h3>2. Run it</h3><div class="code copyable"><pre tabindex="0">docker run --rm -p 127.0.0.1:8080:8080 \
-  -e RUNGATED_MODELS_DIR=/models \
-  -e RUNGATED_TIER1_ENABLED=true \
-  -e RUNGATED_TIER1_MODEL=rungated-guard-mini \
-  -v "$PWD/models:/models:ro,z" \
-  ghcr.io/amareshhebbar/rungated:0.11.1-onnx \
-  serve --dev</pre></div></div>
+    <div class="txt"><h3>1. Ask</h3><p>Tell us what your agent does and what it reads. We say yes if the model fits, and no if it does not.</p><p><a data-ask="Access to guard mini" href="https://github.com/amareshhebbar/RunGated/issues/new?title=Access%20to%20guard%20mini">Ask for access</a></p></div>
+    <div class="txt"><h3>2. Get two things</h3><p>A model folder and a licence. The model is encrypted. It opens only inside the Enterprise gateway, and only until the day your licence ends.</p></div>
   </div>
   <div class="row">
-    <div class="txt"><h3>3. Test it</h3><div class="code copyable"><pre tabindex="0">curl -fsSLO https://raw.githubusercontent.com/amareshhebbar/RunGated/main/examples/try_models/try_guard.py
-python3 try_guard.py</pre></div><p>It sends four clean texts and four attacks, and prints what the gateway decided.</p></div>
-    <div class="txt"><h3>4. Put it in your project</h3><div class="code copyable"><pre tabindex="0">from rungated import Rungated
-
-rg = Rungated(agent_id="finance-agent")
-decision, safe = rg.check_result("get_invoice", text)</pre></div><p>Give your model <strong>safe</strong>, not the raw text. Start in observe mode, read a week of decisions, then block.</p></div>
+    <div class="txt"><h3>3. Run it</h3><div class="code copyable"><pre tabindex="0">export RUNGATED_MODELS_DIR=/srv/models
+export RUNGATED_LICENSE_FILE=/srv/licence.txt
+export RUNGATED_TIER1_ENABLED=true
+export RUNGATED_TIER1_MODEL=rungated-guard-mini
+rungated serve --config rungated.yaml</pre></div><p>It needs no internet. Your text never leaves your machine.</p></div>
+    <div class="txt"><h3>4. When it ends</h3><p>The model switches off. Your gateway keeps running with its rules and rulebooks, so your agent does not stop. Those parts are free for good.</p></div>
   </div>
 </section>
 
@@ -126,7 +115,7 @@ decision, safe = rg.check_result("get_invoice", text)</pre></div><p>Give your mo
       <div class="code copyable one"><pre tabindex="0">curl -fsSL https://github.com/amareshhebbar/rungated/releases/latest/download/install.sh | sh</pre></div>
       <p>Linux and macOS. No account. Windows files are on the <a href="https://github.com/amareshhebbar/RunGated/releases/latest">releases page</a>.</p>
     </div>
-    <nav aria-label="Footer"><a href="https://github.com/amareshhebbar/RunGated">GitHub</a><a data-docs href="https://rungated.readthedocs.io">Docs</a><a data-docs="/en/latest/results/" href="https://rungated.readthedocs.io/en/latest/results/">Results</a><a data-docs="/en/latest/security/limits/" href="https://rungated.readthedocs.io/en/latest/security/limits/">Limits</a><a data-mail href="mailto:hebbar.gvamaresh@gmail.com">hebbar.gvamaresh@gmail.com</a><span>Open source under Apache 2.0</span></nav>
+    <nav aria-label="Footer"><a href="https://github.com/amareshhebbar/RunGated">GitHub</a><a data-docs href="https://rungated.readthedocs.io">Docs</a><a data-docs="/en/latest/results/" href="https://rungated.readthedocs.io/en/latest/results/">Results</a><a data-docs="/en/latest/security/limits/" href="https://rungated.readthedocs.io/en/latest/security/limits/">Limits</a><a data-ask="RunGated" href="https://github.com/amareshhebbar/RunGated/blob/main/CONTACT.md">Contact</a><span>Open source under Apache 2.0</span></nav>
   </div>
   <p class="bars" aria-hidden="true"><span><b>R</b></span><span><b>U</b></span><span><b>N</b></span><span><b>G</b></span><span><b>A</b></span><span><b>T</b></span><span><b>E</b></span><span><b>D</b></span></p>
 </footer>

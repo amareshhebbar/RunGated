@@ -2,7 +2,11 @@
 
 ## Next
 
-`rungated-guard-mini` is in beta, with real scores in the docs and on the website. `rungated models list` shows beta models. `examples/try_models` checks a running gateway with four clean texts and four attacks.
+Local models now read the whole text. Before, a text longer than about 2,400 tokens was read at the start and the end only. Text that a web page hides is checked on its own. A text that is too long to read in time is held, and the score so far is kept.
+
+Rungated models are part of Enterprise from now on and are in private beta. `rungated-guard-mini` has real scores in the docs and on the website. The rules, the rulebooks and your own models stay free. Contact details moved to `CONTACT.md`.
+
+ `rungated models list` shows beta models. `examples/try_models` checks a running gateway with four clean texts and four attacks.
 
 ## 0.11.1
 

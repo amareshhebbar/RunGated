@@ -75,12 +75,12 @@ Rules catch the known patterns. Models are for the paraphrased, translated and n
 
 | Model | Kind | Status |
 | --- | --- | --- |
-| `rungated-guard-mini` | injection classifier | beta, free, [scores](docs/models/overview.md#scores) |
-| `rungated-guard-small`, `guard-large` | injection classifiers | not out yet, will be free |
+| `rungated-guard-mini` | injection classifier | private beta, Enterprise, [scores](docs/models/overview.md#scores) |
+| `rungated-guard-small`, `guard-large` | injection classifiers | not out yet, Enterprise |
 | `rungated-embed-mini`, `embed-multi` | embedders | failed our test, not released |
 | `rungated-pii-small`, `pii-multi`, `rungated-judge` | personal data and review models | not out yet, Enterprise |
 
-`rungated models list` shows what you can download today. You can also load your own ONNX classifier, NER model or embedder. The training code and the evaluation are the same ones described in the docs.
+The models come with Enterprise. The rules are free and work without them. You can also load your own ONNX classifier, NER model or embedder. The training code and the evaluation are the same ones described in the docs.
 
 ## Free and Enterprise
 
@@ -94,7 +94,7 @@ Rungated Free is the full gateway. Enterprise adds what a security team needs to
 | Console, approvals in the Console, containment | yes | yes |
 | Embedded store, Postgres, Helm, Docker | yes | yes |
 | Hash chained audit log, webhooks | yes | yes |
-| Released models | yes | yes |
+| Rungated models | | private beta |
 | Roles and tenant scoped keys | | yes |
 | Slack and email approvals | | yes |
 | LLM judge | | yes |
@@ -102,7 +102,7 @@ Rungated Free is the full gateway. Enterprise adds what a security team needs to
 | Air gapped bundle | | yes |
 | Support and SLA | | yes |
 
-Enterprise pilot: hebbar.gvamaresh@gmail.com
+Enterprise pilot and model access: [contact](CONTACT.md)
 
 ## Docs
 
