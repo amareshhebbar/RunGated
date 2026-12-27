@@ -143,14 +143,14 @@
 
   function link(e) {
     var a = e.target.closest && e.target.closest("a[href]");
-    if (!a || a.target || a.hasAttribute("download") || a.origin !== location.origin || !/^http/.test(a.protocol)) return null;
-    if (a.pathname === location.pathname && a.search === location.search) return null;
+    if (!a || a.target || a.hasAttribute("download") || !/^http/.test(a.protocol)) return null;
+    if (a.origin === location.origin && a.pathname === location.pathname && a.search === location.search) return null;
     return a;
   }
   var fetched = {};
   document.addEventListener("pointerover", function (e) {
     var a = link(e);
-    if (!a || fetched[a.pathname]) return;
+    if (!a || a.origin !== location.origin || fetched[a.pathname]) return;
     fetched[a.pathname] = 1;
     var l = document.createElement("link");
     l.rel = "prefetch";
@@ -166,7 +166,7 @@
     hurry = 1;
     shut();
     setTimeout(function () {
-      set("rg-shut", String(Date.now()));
+      if (a.origin === location.origin) set("rg-shut", String(Date.now()));
       location.href = to;
       setTimeout(function () { if (leaving) wait(0); }, 220);
       setTimeout(function () { if (leaving) away(); }, 20000);

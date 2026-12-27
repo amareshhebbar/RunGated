@@ -503,3 +503,9 @@ html:not(.deck) .sift em { opacity: 1; }
 html:not(.deck) .sift .ok span:first-child strong, html:not(.deck) .sift .no span + span strong { display: none; }
 html:not(.deck) .sift .no strong { color: var(--stop); text-decoration: line-through; }
 html:not(.deck) .sieve .foot-note span:first-child { visibility: hidden; }
+
+.code.one pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
+.code pre, .table, .panes .code pre { scrollbar-width: thin; scrollbar-color: var(--lime) transparent; }
+.table { scrollbar-color: currentColor transparent; }
+.code.solo pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
+html { scrollbar-color: #6f7466 var(--black); }
