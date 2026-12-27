@@ -1,5 +1,5 @@
 window.RUNGATED_SITE = {
   youtubeId: "",
   docsUrl: "https://rungated.readthedocs.io",
-  contactEmail: ""
+  contactEmail: "rungated.ai@gmail.com"
 };
