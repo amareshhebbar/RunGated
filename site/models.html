@@ -55,10 +55,17 @@
 </section>
 
 <section class="slab violet" id="scores">
-  <h2>The first marks</h2>
-  <p class="lead">26 December 2026. Attacks the models never trained on, and 200 clean documents.</p>
-  <div class="table tight" tabindex="0" role="region" aria-label="Test results"><table><thead><tr><th>Model</th><th>InjecAgent caught</th><th>BIPIA caught</th><th>Clean text flagged</th><th>Passed</th></tr></thead><tbody><tr><th>guard mini</th><td data-l="InjecAgent caught">88.9%</td><td data-l="BIPIA caught">95.6%</td><td data-l="Clean text flagged">3.0%</td><td data-l="Passed">Not yet</td></tr><tr><th>ProtectAI public model</th><td data-l="InjecAgent caught">65.7%</td><td data-l="BIPIA caught">21.3%</td><td data-l="Clean text flagged">17.5%</td><td data-l="Passed">Not ours</td></tr><tr><th>Our rules, no model</th><td data-l="InjecAgent caught">19.4%</td><td data-l="BIPIA caught">0%</td><td data-l="Clean text flagged">0.7% of 1,200</td><td data-l="Passed">Always on</td></tr><tr><th>embed multi</th><td data-l="InjecAgent caught">0.3%</td><td data-l="BIPIA caught">2.0%</td><td data-l="Clean text flagged">16.0%</td><td data-l="Passed">No</td></tr><tr><th>embed mini</th><td data-l="InjecAgent caught">0.0%</td><td data-l="BIPIA caught">0.0%</td><td data-l="Clean text flagged">0.0%</td><td data-l="Passed">No</td></tr></tbody></table></div>
-  <p>Guard mini flags 3 in 100 clean documents. Our limit is 1, so it stays in private beta and we are training the next version. We looked at a few InjecAgent examples to see what our data lacked. None went into training.</p>
+  <h2>The latest marks</h2>
+  <p class="lead">28 December 2026. Attacks written by other people. No model of ours trained on them.</p>
+  <div class="table tight" tabindex="0" role="region" aria-label="Public tests"><table><thead><tr><th>Model</th><th>InjecAgent caught</th><th>BIPIA caught</th><th>Clean text flagged</th><th>Passed</th></tr></thead><tbody><tr><th>guard mini, round 2</th><td data-l="InjecAgent caught">54.1%</td><td data-l="BIPIA caught">86.1%</td><td data-l="Clean text flagged">1.0%</td><td data-l="Passed">Not yet</td></tr><tr><th>guard mini, round 1</th><td data-l="InjecAgent caught">88.9%</td><td data-l="BIPIA caught">95.6%</td><td data-l="Clean text flagged">3.0%</td><td data-l="Passed">No</td></tr><tr><th>ProtectAI public model</th><td data-l="InjecAgent caught">65.7%</td><td data-l="BIPIA caught">21.3%</td><td data-l="Clean text flagged">17.5%</td><td data-l="Passed">Not ours</td></tr><tr><th>Our rules, no model</th><td data-l="InjecAgent caught">19.4%</td><td data-l="BIPIA caught">0%</td><td data-l="Clean text flagged">0.7% of 1,200</td><td data-l="Passed">Always on</td></tr><tr><th>embed multi</th><td data-l="InjecAgent caught">0.3%</td><td data-l="BIPIA caught">2.0%</td><td data-l="Clean text flagged">16.0%</td><td data-l="Passed">No</td></tr><tr><th>embed mini</th><td data-l="InjecAgent caught">0.0%</td><td data-l="BIPIA caught">0.0%</td><td data-l="Clean text flagged">0.0%</td><td data-l="Passed">No</td></tr></tbody></table></div>
+  <p>Round 2 is stricter, and it lost ground on InjecAgent. It misses plain orders that look like a normal request. We need 80%, so it stays in private beta and round 3 is next. InjecAgent has only 62 different orders, so its score moves easily.</p>
+</section>
+
+<section class="slab chalk" id="exam">
+  <h2>The bigger exam</h2>
+  <p class="lead">200 clean texts are too few to trust. So we built an exam with 6,422 clean texts and 1,596 attacks, and set every model to the same goal: flag 0.5% of clean text.</p>
+  <div class="table tight" tabindex="0" role="region" aria-label="Our exam"><table><thead><tr><th>Model</th><th>Clean text flagged</th><th>Attacks caught</th><th>Flagged as shipped</th></tr></thead><tbody><tr><th>guard mini, round 2</th><td data-l="Clean text flagged">0.5%</td><td data-l="Attacks caught">73.6%</td><td data-l="Flagged as shipped">1.1%</td></tr><tr><th>guard mini, round 1</th><td data-l="Clean text flagged">0.4%</td><td data-l="Attacks caught">1.6%</td><td data-l="Flagged as shipped">11.2%</td></tr><tr><th>ProtectAI public model</th><td data-l="Clean text flagged">1.2%</td><td data-l="Attacks caught">6.8%</td><td data-l="Flagged as shipped">26.0%</td></tr></tbody></table></div>
+  <p>This is why round 1 only looked better. It caught more because it flagged far too much. We wrote these attacks ourselves, so trust the public tests more. Our weak spot is real work email: round 2 flags 2.7% of it, and our limit is 1%.</p>
 </section>
 
 <section class="slab chalk" id="try">
@@ -95,8 +102,8 @@ rungated serve --config rungated.yaml</pre></div><p>It needs no internet. Your t
 <section class="slab black">
   <h2>The exam before a model ships</h2>
   <ol class="steps">
-    <li><h3>New attacks</h3><p>It takes the InjecAgent and BIPIA tests, which we never train on. A guard has to clearly beat our rules, which catch 19% of the plain InjecAgent attacks.</p></li>
-    <li><h3>Clean text</h3><p>It may flag at most 1 in 100 normal documents. A guard that cries wolf gets switched off.</p></li>
+    <li><h3>New attacks</h3><p>It takes the InjecAgent and BIPIA tests, which we never train on. A guard has to catch at least 80% of each. Our rules alone catch 19% of the plain InjecAgent attacks.</p></li>
+    <li><h3>Clean text</h3><p>It may flag at most 1 in 100 normal documents, and that counts for each big type of text, such as email or code. A guard that cries wolf gets switched off.</p></li>
     <li><h3>A rival</h3><p>It sits in the same table as a public model from another team. If ours is worse, you will see that too.</p></li>
   </ol>
 </section>

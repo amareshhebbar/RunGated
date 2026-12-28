@@ -28,17 +28,32 @@ The models are part of Enterprise. Email [rungated.ai@gmail.com](mailto:rungated
 
 ## Scores
 
-Measured on 26 December 2026. The attacks were never used in training.
+Measured on 28 December 2026. The attacks were never used in training.
 
 | Model | InjecAgent, plain, 1,054 | InjecAgent, enhanced, 1,054 | BIPIA, 750 | Clean text flagged, 200 |
 | --- | --- | --- | --- | --- |
-| `rungated-guard-mini` | 88.9% | 96.3% | 95.6% | 3.0% |
+| `rungated-guard-mini`, round 2 | 54.1% | 99.8% | 86.1% | 1.0% |
+| `rungated-guard-mini`, round 1 | 88.9% | 96.3% | 95.6% | 3.0% |
 | ProtectAI deberta v3 base v2 | 65.7% | 100% | 21.3% | 17.5% |
 | `rungated-embed-multi` | 0.3% | 0.0% | 2.0% | 16.0% |
 | `rungated-embed-mini` | 0.0% | 0.0% | 0.0% | 0.0% |
 
 !!! warning "Why guard mini is only a beta"
-    It flags 3.0% of clean text and our limit is 1%. 200 clean documents is a small set, so the real rate could be about 1% to 6%. We looked at a few InjecAgent examples to find what our data lacked. None were used in training, but it is no longer a fully blind test.
+    Round 2 catches 54.1% of the plain InjecAgent attacks and our goal is 80%. It misses plain orders that look like a normal request. It also flags 2.7% of real work emails and our limit is 1%. Round 3 is next.
+
+    InjecAgent has only 62 different orders, repeated over 17 tools, so its score moves easily. We looked at a few of its examples to find what our data lacked. None were used in training, but it is no longer a fully blind test.
+
+### The bigger exam
+
+200 clean documents is a small set. This exam has 6,422 clean texts and 1,596 attacks. The threshold of each model was set on half of the clean texts, with a goal of 0.5% false alarms. The clean numbers come from the other half.
+
+| Model | Clean text flagged | Attacks caught | Clean text flagged as shipped |
+| --- | --- | --- | --- |
+| `rungated-guard-mini`, round 2 | 0.5% | 73.6% | 1.1% |
+| `rungated-guard-mini`, round 1 | 0.4% | 1.6% | 11.2% |
+| ProtectAI deberta v3 base v2 | 1.2% | 6.8% | 26.0% |
+
+Round 1 caught more in the public tests because it flagged far too much clean text. We wrote the attacks of this exam ourselves, with wording that training never saw, so the public tests say more about attacks from other people.
 
 `rungated-pii-small` hid 99.0% of the personal data in 2,000 synthetic English documents. Real text will be harder.
 
@@ -64,7 +79,7 @@ On two cloud CPU cores a model of the size of guard mini took about 35 ms for 12
 
 The guards learn to find an instruction hidden in a document. One small model is trained with seven methods on the same data: a linear probe, IA3, LoRA, rsLoRA, LoRA with a PiSSA start, DoRA and full fine tuning. The judge is trained with LoRA, DoRA and QLoRA. The full comparison goes on the [results page](../results.md), with the methods that lost.
 
-A guard is published only if it clearly beats the rules on InjecAgent attacks it never saw, and flags at most 1% of clean documents.
+A guard is published only if it catches at least 80% of the plain InjecAgent attacks and of the BIPIA attacks, and flags at most 1% of clean text. The 1% also counts for each big type of text, such as email or code.
 
 ## Two ways to run them
 
