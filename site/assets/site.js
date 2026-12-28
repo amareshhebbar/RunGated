@@ -320,7 +320,17 @@
     go(at + dir);
   });
 
-  window.addEventListener("scroll", function () { if (!busy) go(Math.round(window.scrollY / unit())); }, { passive: true });
+  var held = 0;
+  function letGo() { if (held > 0) held = -1; }
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (k) { window.addEventListener(k, letGo, { passive: true, capture: true }); });
+  window.addEventListener("scroll", function () {
+    if (busy || held === 0) return;
+    if (held > 0 && performance.now() < held) {
+      if (Math.round(window.scrollY / unit()) !== at) window.scrollTo(0, at * unit());
+      return;
+    }
+    go(Math.round(window.scrollY / unit()));
+  }, { passive: true });
   main.addEventListener("focusin", function (e) {
     main.scrollTop = 0;
     var i = panels.findIndex(function (p) { return p.contains(e.target); });
@@ -339,7 +349,13 @@
   });
   window.addEventListener("hashchange", hash);
   window.addEventListener("resize", function () { size(); fit(); window.scrollTo(0, at * unit()); });
-  function start() { size(); fit(); if (!hash()) go(Math.round(window.scrollY / unit())); }
+  function start() {
+    size();
+    fit();
+    held = -1;
+    if (hash()) held = performance.now() + 1500;
+    else go(Math.round(window.scrollY / unit()));
+  }
   size(); fit();
   var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : null;
   Promise.all([fonts, window.GATE && window.GATE.open]).then(start, start);
