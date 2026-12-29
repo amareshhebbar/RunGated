@@ -509,3 +509,66 @@ html:not(.deck) .sieve .foot-note span:first-child { visibility: hidden; }
 .table { scrollbar-color: currentColor transparent; }
 .code.solo pre { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: hidden; }
 html { scrollbar-color: #6f7466 var(--black); }
+.proof { display: inline-flex; align-items: center; gap: 12px; border: 0; padding: 9px 14px 9px 11px; background: var(--black); color: var(--white); font: 800 0.86em/1 var(--body); cursor: pointer; white-space: nowrap; overflow: hidden; }
+.proof > span:first-child { display: flex; gap: 2px; height: 20px; align-items: flex-end; }
+.proof i { display: block; width: 4px; height: 100%; background: var(--lime); transition: transform 0.32s cubic-bezier(0.34, 1.5, 0.5, 1); }
+.proof i.x { background: var(--stop); }
+.proof i:nth-child(even) { transition-delay: 0.05s; }
+.proof i:nth-child(3n) { transition-delay: 0.1s; }
+.proof:hover i:nth-child(odd), .proof:focus-visible i:nth-child(odd) { transform: translateY(-46%); }
+.proof:hover i:nth-child(even), .proof:focus-visible i:nth-child(even) { transform: translateY(46%); }
+.none { opacity: 0.72; font-weight: 600; white-space: nowrap; }
+.bench { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: clamp(16px, 2.6svh, 30px) var(--pad); background: var(--black); color: var(--white); overflow: auto; overscroll-behavior: contain; }
+.bench[open] { display: grid; grid-template-rows: auto auto auto minmax(190px, 1.1fr) auto minmax(220px, 1fr); gap: clamp(10px, 1.8svh, 20px); animation: gateup 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes gateup { from { transform: translateY(100%); } }
+.bench::backdrop { background: var(--black); }
+.bench-head { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.bench h2 { font-size: clamp(44px, min(6vw, 9svh), 96px); }
+.bench-shut { border: 3px solid var(--white); background: none; color: var(--white); font: 800 17px/1 var(--body); padding: 12px 18px; cursor: pointer; }
+.bench-shut:hover { background: var(--white); color: var(--black); }
+.bench-pick { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 28px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 0; border-bottom: 4px solid rgba(255,255,255,0.28); background: none; color: var(--white); font: 700 17px/1.2 var(--body); padding: 8px 10px 7px 0; margin-right: 10px; cursor: pointer; }
+.chips button:hover { border-color: var(--white); }
+.chips button[aria-pressed="true"] { border-color: var(--lime); color: var(--lime); }
+.bench-say { font: 900 clamp(34px, min(4.6vw, 7svh), 76px)/0.9 var(--display); text-transform: uppercase; }
+.bench-say .good { color: var(--lime); }
+.bench-say .bad { color: var(--stop); }
+.bench-sub { font-size: clamp(15px, 1.2vw, 19px); line-height: 1.45; }
+.crowd { position: relative; overflow: hidden; }
+.crowd i { position: absolute; left: 0; top: 0; border-radius: 50% 50% 14% 14%; background: var(--white); transition: transform 0.72s cubic-bezier(0.5, 0, 0.1, 1), background-color 0.3s; will-change: transform; }
+.crowd i.good { background: var(--lime); }
+.crowd i.bad { background: var(--stop); }
+.crowd-gate { position: absolute; left: 0; top: 0; width: 6px; background: var(--white); transition: transform 0.72s cubic-bezier(0.5, 0, 0.1, 1); }
+.crowd span { position: absolute; font: 700 15px/1.2 var(--body); white-space: nowrap; }
+.crowd-l { left: 0; }
+.learn { display: grid; grid-template-columns: minmax(300px, 0.8fr) 1.7fr; gap: clamp(18px, 3vw, 56px); border-top: 3px solid rgba(255,255,255,0.28); padding-top: clamp(12px, 2svh, 22px); min-height: 0; }
+.learn h3 { font-size: clamp(28px, min(3vw, 5svh), 48px); }
+.learn-info { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.learn-read { font: 700 16px/1.3 var(--mono); color: var(--lime); min-height: 1.3em; }
+.learn dl { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 34px; margin: 0; }
+.learn dl div { display: flex; gap: 8px; align-items: baseline; }
+.learn dt { order: 2; font-size: 15px; }
+.learn dd { margin: 0; font-weight: 800; font-size: 17px; white-space: nowrap; }
+.learn-note { font-size: 15.5px; line-height: 1.45; }
+.plot { position: relative; min-height: 170px; cursor: crosshair; }
+.plot[hidden], .plot-none[hidden] { display: none; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.curve { fill: none; stroke: var(--lime); stroke-width: 4; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; }
+.under { fill: var(--lime); opacity: 0.14; }
+.pin { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; background: var(--white); border-radius: 50%; pointer-events: none; }
+.plot span { position: absolute; font: 700 14px/1 var(--body); pointer-events: none; }
+.plot-hi { right: 0; top: 0; }
+.plot-lo { left: 0; bottom: 6px; }
+.plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; }
+.plot:has(input:focus-visible) { outline: 4px solid var(--white); outline-offset: 4px; }
+.plot-none { font: 900 clamp(60px, 9vw, 150px)/0.9 var(--display); text-transform: uppercase; color: rgba(255,255,255,0.2); align-self: center; }
+@media (max-width: 860px) {
+  .bench[open] { grid-template-rows: auto auto auto 330px auto auto; align-content: start; }
+  .learn { grid-template-columns: 1fr; }
+  .plot { height: 210px; }
+  .chips button { font-size: 16px; min-height: 44px; }
+  .proof { min-height: 40px; }
+  .eight td:nth-child(5) { justify-self: end; }
+}
+@media (prefers-reduced-motion: reduce) { .bench[open] { animation: none; } .crowd i, .crowd-gate, .proof i { transition: none; } }
