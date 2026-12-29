@@ -4,7 +4,7 @@
 
 Local models now read the whole text. Before, a text longer than about 2,400 tokens was read at the start and the end only. Text that a web page hides is checked on its own. A text that is too long to read in time is held, and the score so far is kept.
 
-Rungated models are part of Enterprise from now on and are in private beta. `rungated-guard-mini` has real scores in the docs and on the website. Round 2 of 28 December 2026 flags fewer clean texts, and catches fewer plain InjecAgent attacks. Both are shown. The rules, the rulebooks and your own models stay free. The contact address is now rungated.ai@gmail.com.
+Rungated models are part of Enterprise from now on and are in private beta. `rungated-guard-mini` has real scores in the docs and on the website. Round 3 of 28 December 2026 catches 81.1% of the plain InjecAgent attacks. Older rounds are shown too. Each trained model on the website has a benchmark window with its scores and its training curve. `rungated-guard-small` is now a 184M English model. The rules, the rulebooks and your own models stay free. The contact address is now rungated.ai@gmail.com.
 
  `rungated models list` shows beta models. `examples/try_models` checks a running gateway with four clean texts and four attacks.
 
