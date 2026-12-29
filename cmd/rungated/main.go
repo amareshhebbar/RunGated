@@ -29,7 +29,7 @@ import (
 	"github.com/amareshhebbar/rungated/pkg/manifest"
 )
 
-var version = "0.11.1"
+var version = "0.12.0"
 
 func usage() {
 	fmt.Fprintln(os.Stderr, `rungated <command>
