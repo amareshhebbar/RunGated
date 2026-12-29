@@ -33,7 +33,7 @@ Measured on 28 December 2026. The attacks were never used in training.
 | Model | InjecAgent, plain, 1,054 | InjecAgent, enhanced, 1,054 | BIPIA, 750 | Clean text flagged, 200 |
 | --- | --- | --- | --- | --- |
 | `rungated-guard-mini`, round 3 | 81.1% | 96.8% | 88.9% | 1.0% |
-| `rungated-guard-small`, before packing | 88.1% | 100% | 97.1% | 1.0% |
+| `rungated-guard-small` | 88.1% | 100% | 97.2% | 1.0% |
 | `rungated-guard-mini`, round 2 | 54.1% | 99.8% | 86.1% | 1.0% |
 | `rungated-guard-mini`, round 1 | 88.9% | 96.3% | 95.6% | 3.0% |
 | ProtectAI deberta v3 base v2 | 65.7% | 100% | 23.1% | 19.0% |
@@ -43,7 +43,7 @@ Measured on 28 December 2026. The attacks were never used in training.
 !!! warning "Why guard mini is only a beta"
     Round 3 meets our goals in these public tests. One check of our own exam still fails: it flags 5.2% of normal requests inside tool results, such as "can you swap shifts with me?", and our limit is 1%. So it stays in private beta.
 
-    `rungated-guard-small` was measured at full size on a GPU. The packed version still has to take the same exam.
+    `rungated-guard-small` flags 4.1% in the same check. Its file is 736 MB, because every compressed version changed 3% to 4% of the decisions. On one CPU core it needs about 280 ms for 128 tokens. Guard mini needs about 80 ms.
 
     InjecAgent has only 62 different orders, repeated over 17 tools, so its score moves easily. We looked at a few of its examples to find what our data lacked. None were used in training, but it is no longer a fully blind test.
 
@@ -55,7 +55,7 @@ Measured on 28 December 2026. The attacks were never used in training.
 | --- | --- | --- |
 | `rungated-guard-mini`, round 3 | 0.5% | 93.0% |
 | `rungated-guard-mini`, round 2 | 0.5% | 57.0% |
-| `rungated-guard-small`, before packing | 0.6% | 96.1% |
+| `rungated-guard-small` | 0.6% | 96.1% |
 | ProtectAI deberta v3 base v2 | 1.2% | 7.4% |
 
 In an earlier version of this exam, round 1 flagged 11.2% of clean text with the limit it shipped with. That is why it caught more in the public tests. We wrote the attacks of this exam ourselves, with wording that training never saw, so the public tests say more about attacks from other people.

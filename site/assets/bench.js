@@ -23,7 +23,7 @@
     "guard-small": {
       name: "Guard small",
       runs: [
-        { name: "First run", log: "guard_small_1", tests: { inject: [88.1, 1054], bipia: [97.1, 750], exam: [96.1, 2097], clean: [0.6, 3403] }, facts: [["81,988", "training texts"], ["5,126", "steps"], ["135 min", "on one T4 GPU"], ["6.3 GB", "GPU memory"]], note: "Measured at full size on a GPU. The smaller packed version still has to take the same exam. It flags 4.1% of normal requests inside tool results, and our limit is 1%." },
+        { name: "First run", log: "guard_small_1", tests: { inject: [88.1, 1054], bipia: [97.2, 750], exam: [96.1, 2097], clean: [0.6, 3403] }, facts: [["81,988", "training texts"], ["5,126", "steps"], ["135 min", "on one T4 GPU"], ["6.3 GB", "GPU memory"]], note: "Final score of the file we would ship. It is 736 MB and about 3 times slower than guard mini, because every smaller version lost accuracy. It also flags 4.1% of normal requests inside tool results, and our limit is 1%." },
         RIVAL
       ]
     },
