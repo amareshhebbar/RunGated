@@ -43,7 +43,7 @@ Send it as `X-Rungated-Token`. Tokens are revoked when an agent is contained.
 
 ## What happens on a request
 
-* Messages, tool results and tool descriptions are scanned.
+* Messages, tool results, tool descriptions and the arguments of earlier tool calls are scanned.
 * Personal data and secrets are replaced with vault tokens.
 * Hidden instructions in untrusted content are quarantined.
 * The model allow list, rate limits and budgets from the manifest are applied.

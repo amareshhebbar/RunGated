@@ -18,7 +18,7 @@ Rules catch known attack patterns in microseconds. Models catch what rules miss:
 | `rungated-guard-mini` | classifier | DeBERTa v3 xsmall | 70M | English | Enterprise | **private beta** |
 | `rungated-guard-small` | classifier | DeBERTa v3 base | 184M | English | Enterprise | trained, not out yet |
 | `rungated-pii-small` | personal data | DeBERTa v3 small | 141M | English | Enterprise | **private beta** |
-| `rungated-judge` | judge | Qwen2.5 1.5B Instruct | 1.5B | English | Enterprise | not out yet |
+| `rungated-judge` | judge | Qwen2.5 1.5B Instruct | 1.5B | English | Enterprise | not trained yet |
 
 The models are part of Enterprise. Email [rungated.ai@gmail.com](mailto:rungated.ai@gmail.com) for access. The rules are free and work without a model.
 
@@ -80,7 +80,19 @@ The gateway reads the text that goes to a model, to a tool or to the internet. E
 | Medical record numbers | `phi.mrn` |
 | Passwords and usernames | `secret.password`, `pii.username` |
 
-With `privacy.redactBeforeModel`, these parts are replaced before the model sees the text. `examples/try_models/try_pii.py` shows it.
+With `privacy.redactBeforeModel`, these parts are replaced before the model sees the text. `examples/try_models/try_pii.py` shows it. This is real output:
+
+| You send | The model sees |
+| --- | --- |
+| Write a thank you note to Miriam Castellanos for the workshop. | Write a thank you note to `[[PII_PERSON_7FAB9886]]` for the workshop. |
+| Ship the replacement to 48 Willow Lane, Portland, OR 97205 this week. | Ship the replacement to `[[PII_ADDRESS_7F389911]]`, Portland, OR 97205 this week. |
+| The patient Daniel Okafor was born on March 3, 1984 and asks about a refill. | The patient `[[PII_PERSON_DAC570FF]]` was born on `[[PII_DOB_7D31E44F]]` and asks about a refill. |
+
+It hides the street, but not the city or the ZIP code. When the agent calls a tool, the gateway puts the real value back for the tool. The model does not get it back in the next turn.
+
+## Orders from a user are not attacks
+
+The guard looks for orders inside data, such as an email, a web page or a tool result. A user is allowed to give orders. So a guard hit on the text of a user is only a warning and does not block the request. The built in jailbreak rules still check that text. To make it stricter, see [Your own model](your_own.md#classifier).
 
 ## Long and hidden text
 
@@ -97,7 +109,7 @@ On two cloud CPU cores a model of the size of guard mini took about 35 ms for 12
 | English text and a normal CPU | `guard-mini` |
 | Fewer missed attacks, and you have the CPU for it | `guard-small` |
 | Personal data that must not leave | `pii-small` |
-| Too many held actions to read | `judge`, not out yet |
+| Too many held actions to read | `judge`, not trained yet |
 
 ## How they are trained
 

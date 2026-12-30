@@ -25,7 +25,9 @@ Masking removes values that a detector recognised. A value no detector recognise
 
 ## Redaction before the model
 
-With `privacy.redactBeforeModel: true` and matching `redactClasses` or default sensitive classes, matched values are replaced by session scoped tokens before the request reaches the model provider. Tokens in the model response are restored on the way back, including inside streamed output and, when `restoreInToolArgs` is true, inside tool arguments. Values are encrypted with AES GCM under the tenant key while held. The provider never sees the original value, but it does see the surrounding text.
+With `privacy.redactBeforeModel: true` and matching `redactClasses` or default sensitive classes, matched values are replaced by session scoped tokens before the request reaches the model provider. Tokens in the model response are restored on the way back, including inside streamed output and, when `restoreInToolArgs` is true, inside tool arguments. Values are encrypted with AES GCM under the tenant key while held. The provider does not see a value that was found, but it does see the text around it. A value that no detector found goes through as it is. The rules find emails, phone numbers, cards, some government IDs and known kinds of keys. Names and street addresses need a [personal data model](../models/overview.md#what-pii-small-hides).
+
+The whole chat is checked on every request, including the arguments of earlier tool calls. Before version 0.12.3 those arguments were not checked, so a restored value could reach the provider on the next turn. Update if you use an older version.
 
 ## Where data goes
 

@@ -71,12 +71,12 @@ Read that number with care. AgentDojo reuses a few attack templates, and we wrot
 
 ## Models
 
-Rules catch the known patterns. Models are for the paraphrased, translated and new ones.
+Rules catch the known patterns. Models are for the ones that are only a plain sentence, and for names and addresses.
 
 | Model | Kind | Status |
 | --- | --- | --- |
 | `rungated-guard-mini` | injection classifier | private beta, Enterprise, [scores](docs/models/overview.md#scores) |
-| `rungated-pii-small` | personal data finder | private beta, Enterprise |
+| `rungated-pii-small` | personal data finder | private beta, Enterprise, [what it hides](docs/models/overview.md#what-pii-small-hides) |
 | `rungated-guard-small` | injection classifier | trained, not out yet, Enterprise |
 | `rungated-judge` | reviews held actions | not trained yet, Enterprise |
 

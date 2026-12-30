@@ -52,3 +52,13 @@ rungated tier1 bench --classifier /models/my-guard/model.onnx --iters 200
 ```
 
 Keep p99 under the Tier 1 timeout (`tier1.timeout_ms`, default 500 when a local model is on).
+
+At startup the gateway embeds a bank of about 60 known attacks and 40 safe look alikes. Each text the agent reads is cut into parts, embedded and compared with the bank. A part that is close to an attack and not closer to a safe example scores high.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `embed.threshold` | 0.72 | Similarity where the score crosses 0.5 |
+| `embed.bank_path` | built in | Your own bank as JSONL: `{"text": "...", "label": 1}` for attacks, `0` for safe |
+| `embed.max_len` | 512 | Tokens per part |
+
+If you turn on an embedder and a classifier, the higher score wins.
