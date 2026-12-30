@@ -37,6 +37,7 @@ func SetPath(root any, path string, val any) bool {
 	parts := strings.Split(path, ".")
 	cur := root
 	for i, p := range parts {
+		p = strings.ReplaceAll(p, "\x00", ".")
 		last := i == len(parts)-1
 		switch c := cur.(type) {
 		case map[string]any:
@@ -98,7 +99,7 @@ func Path(parts ...any) string {
 	for i, x := range parts {
 		switch v := x.(type) {
 		case string:
-			s[i] = v
+			s[i] = strings.ReplaceAll(v, ".", "\x00")
 		case int:
 			s[i] = strconv.Itoa(v)
 		}

@@ -1,6 +1,8 @@
 package llmproxy
 
 import (
+	"sort"
+
 	"github.com/amareshhebbar/rungated/internal/core"
 )
 
@@ -33,6 +35,26 @@ func addText(out *[]core.TextPart, src core.Source, text, path string) {
 	*out = append(*out, core.TextPart{Source: src, Text: text, Path: path})
 }
 
+func addLeaves(out *[]core.TextPart, v any, path ...any) {
+	switch x := v.(type) {
+	case string:
+		addText(out, core.SourceToolArgs, x, p(path...))
+	case []any:
+		for i, e := range x {
+			addLeaves(out, e, append(append([]any{}, path...), i)...)
+		}
+	case map[string]any:
+		keys := make([]string, 0, len(x))
+		for k := range x {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			addLeaves(out, x[k], append(append([]any{}, path...), k)...)
+		}
+	}
+}
+
 func toolDescs(out *[]core.TextPart, body map[string]any) {
 	for i, t := range arr(body["tools"]) {
 		tm := obj(t)
@@ -62,6 +84,10 @@ func ExtractRequest(api API, body map[string]any) []core.TextPart {
 					}
 				}
 			}
+			for k, tc := range arr(m["tool_calls"]) {
+				addText(&out, core.SourceToolArgs, str(obj(obj(tc)["function"]), "arguments"), p("messages", i, "tool_calls", k, "function", "arguments"))
+			}
+			addText(&out, core.SourceToolArgs, str(obj(m["function_call"]), "arguments"), p("messages", i, "function_call", "arguments"))
 		}
 	case APIResponses:
 		addText(&out, core.SourceSystem, str(body, "instructions"), "instructions")
@@ -73,6 +99,10 @@ func ExtractRequest(api API, body map[string]any) []core.TextPart {
 				m := obj(it)
 				typ := str(m, "type")
 				switch {
+				case typ == "function_call" || typ == "mcp_call":
+					addText(&out, core.SourceToolArgs, str(m, "arguments"), p("input", i, "arguments"))
+				case typ == "custom_tool_call":
+					addText(&out, core.SourceToolArgs, str(m, "input"), p("input", i, "input"))
 				case typ == "function_call_output" || typ == "custom_tool_call_output" || typ == "mcp_call_output":
 					if s, ok := m["output"].(string); ok {
 						addText(&out, core.SourceToolResult, s, p("input", i, "output"))
@@ -119,6 +149,8 @@ func ExtractRequest(api API, body map[string]any) []core.TextPart {
 					switch str(b, "type") {
 					case "text":
 						addText(&out, src, str(b, "text"), p("messages", i, "content", k, "text"))
+					case "tool_use":
+						addLeaves(&out, b["input"], "messages", i, "content", k, "input")
 					case "tool_result":
 						switch tc := b["content"].(type) {
 						case string:
