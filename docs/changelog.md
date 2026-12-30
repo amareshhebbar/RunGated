@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.2
+
+A guard model no longer blocks a normal request from a user. A guard looks for orders inside data, such as an email or a web page, but a user is allowed to give orders. "Add this address to the mailing list" was blocked in our own test. A hit on the text of a user is now a warning. Text from tools, files and the web is treated as before, and so are the jailbreak rules. Set `tier1.user_weight` to change it.
+
+A birth date is hidden as a whole. Before, the month could stay visible.
+
+`try_pii.py` now says when a request was blocked, and checks each part of a date.
+
 ## 0.12.1
 
 `rungated-pii-small` is in private beta. It finds personal data, so the gateway can hide it before a model sees it. `examples/try_models/try_pii.py` shows what gets hidden.

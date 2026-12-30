@@ -3,7 +3,7 @@ from .errors import ActionBlocked, AgentContained, RungatedError, ApprovalDenied
 from .guard import protect
 from .types import Decision
 
-__version__ = "0.12.1"
+__version__ = "0.12.2"
 
 __all__ = [
     "Rungated",

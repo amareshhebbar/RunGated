@@ -7,14 +7,14 @@
 For networks with no outbound access, build one offline bundle:
 
 ```bash
-VERSION=0.12.1 MODELS_DIR=ml/work/export SIGN_KEY=signing.pem deploy/airgap/build-bundle.sh
+VERSION=0.12.2 MODELS_DIR=ml/work/export SIGN_KEY=signing.pem deploy/airgap/build-bundle.sh
 ```
 
 On the target machine:
 
 ```bash
-tar xzf rungated-airgap-0.12.1.tar.gz
-cd rungated-airgap-0.12.1
+tar xzf rungated-airgap-0.12.2.tar.gz
+cd rungated-airgap-0.12.2
 VERIFY_KEY=signing.pub ./install.sh
 ```
 
