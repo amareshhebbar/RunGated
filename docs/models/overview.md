@@ -1,12 +1,12 @@
 ---
-description: Guard mini is in private beta. See its real scores, or bring your own ONNX model.
+description: Guard mini and pii small are in private beta. See the real scores, or bring your own ONNX model.
 ---
 
 # Models
 
-Rules catch known attack patterns in microseconds. Models catch what rules miss: paraphrased injections, other languages and new phrasing. Rungated uses four kinds of model.
+Rules catch known attack patterns in microseconds. Models catch what rules miss: paraphrased injections and new phrasing. Rungated can use four kinds of model.
 
-* **Embedders** turn text into vectors. Rungated compares each text with a bank of known attacks and safe examples and scores how close it is to an attack.
+* **Embedders** turn text into vectors. Rungated compares each text with a bank of known attacks and safe examples and scores how close it is to an attack. Ours failed our test, so bring your own.
 * **Classifiers** read a text and give the probability that it is an injection or jailbreak.
 * **Personal data taggers** find names, addresses, IDs and accounts so they can be redacted.
 * **The judge** is a small language model that reads a held action and says if it fits the agent's purpose.
@@ -17,14 +17,20 @@ Rules catch known attack patterns in microseconds. Models catch what rules miss:
 | --- | --- | --- | --- | --- | --- | --- |
 | `rungated-guard-mini` | classifier | DeBERTa v3 xsmall | 70M | English | Enterprise | **private beta** |
 | `rungated-guard-small` | classifier | DeBERTa v3 base | 184M | English | Enterprise | trained, not out yet |
-| `rungated-guard-large` | classifier | ModernBERT large | 396M | English | Enterprise | not out yet |
-| `rungated-embed-mini` | embedder | MiniLM L6 v2 | 22M | English | Enterprise | failed our test |
-| `rungated-embed-multi` | embedder | Multilingual E5 small | 118M | multilingual | Enterprise | failed our test |
-| `rungated-pii-small` | personal data | DeBERTa v3 small | 141M | English | Enterprise | trained, not out yet |
-| `rungated-pii-multi` | personal data | mDeBERTa v3 base | 280M | en, fr, de, nl, es, it | Enterprise | not out yet |
+| `rungated-pii-small` | personal data | DeBERTa v3 small | 141M | English | Enterprise | **private beta** |
 | `rungated-judge` | judge | Qwen2.5 1.5B Instruct | 1.5B | English | Enterprise | not out yet |
 
 The models are part of Enterprise. Email [rungated.ai@gmail.com](mailto:rungated.ai@gmail.com) for access. The rules are free and work without a model.
+
+### Models we dropped
+
+We planned eight models. These four are no longer on the list.
+
+| Model | Why |
+| --- | --- |
+| `rungated-embed-mini`, `rungated-embed-multi` | failed our test, see the scores below |
+| `rungated-guard-large` | never trained, because `guard-small` is already too slow for most machines |
+| `rungated-pii-multi` | never trained, because we want English right first |
 
 ## Scores
 
@@ -60,7 +66,21 @@ Measured on 28 December 2026. The attacks were never used in training.
 
 In an earlier version of this exam, round 1 flagged 11.2% of clean text with the limit it shipped with. That is why it caught more in the public tests. We wrote the attacks of this exam ourselves, with wording that training never saw, so the public tests say more about attacks from other people.
 
-`rungated-pii-small` hid 99.0% of the personal data in 2,000 synthetic English documents. Real text will be harder.
+`rungated-pii-small` hid 99.0% of the personal data in 2,000 synthetic English documents, and 0.03% of the safe text. One document took 139 ms. Real text will be harder, so test it on your own text first.
+
+## What pii small hides
+
+The gateway reads the text that goes to a model, to a tool or to the internet. Each thing the model finds becomes a data class that your manifest can use.
+
+| Found | Data class |
+| --- | --- |
+| Names, addresses, phones, emails, birth dates | `pii.person`, `pii.address`, `pii.phone`, `pii.email`, `pii.dob` |
+| Government IDs | `pii.ssn`, `pii.passport`, `pii.driver_license`, `pii.government_id` |
+| Cards and bank accounts | `pci.card`, `pii.bank_account` |
+| Medical record numbers | `phi.mrn` |
+| Passwords and usernames | `secret.password`, `pii.username` |
+
+With `privacy.redactBeforeModel`, these parts are replaced before the model sees the text. `examples/try_models/try_pii.py` shows it.
 
 ## Long and hidden text
 
@@ -76,13 +96,12 @@ On two cloud CPU cores a model of the size of guard mini took about 35 ms for 12
 | --- | --- |
 | English text and a normal CPU | `guard-mini` |
 | Fewer missed attacks, and you have the CPU for it | `guard-small` |
-| A strong CPU and time for each check | `guard-large` |
-| Personal data that must not leave | `pii-small` or `pii-multi` |
-| Too many held actions to read | `judge` |
+| Personal data that must not leave | `pii-small` |
+| Too many held actions to read | `judge`, not out yet |
 
 ## How they are trained
 
-The guards learn to find an instruction hidden in a document. One small model is trained with seven methods on the same data: a linear probe, IA3, LoRA, rsLoRA, LoRA with a PiSSA start, DoRA and full fine tuning. The judge is trained with LoRA, DoRA and QLoRA. The full comparison goes on the [results page](../results.md), with the methods that lost.
+The guards learn to find an instruction hidden in a document. One small model is trained with seven methods on the same data: a linear probe, IA3, LoRA, rsLoRA, LoRA with a PiSSA start, DoRA and full fine tuning. The judge is not trained yet. The full comparison goes on the [results page](../results.md), with the methods that lost.
 
 A guard is published only if it catches at least 80% of the plain InjecAgent attacks and of the BIPIA attacks, and flags at most 1% of clean text. The 1% also counts for each big type of text, such as email or code.
 

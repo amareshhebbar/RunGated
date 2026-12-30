@@ -76,9 +76,9 @@ Rules catch the known patterns. Models are for the paraphrased, translated and n
 | Model | Kind | Status |
 | --- | --- | --- |
 | `rungated-guard-mini` | injection classifier | private beta, Enterprise, [scores](docs/models/overview.md#scores) |
-| `rungated-guard-small`, `guard-large` | injection classifiers | not out yet, Enterprise |
-| `rungated-embed-mini`, `embed-multi` | embedders | failed our test, not released |
-| `rungated-pii-small`, `pii-multi`, `rungated-judge` | personal data and review models | not out yet, Enterprise |
+| `rungated-pii-small` | personal data finder | private beta, Enterprise |
+| `rungated-guard-small` | injection classifier | trained, not out yet, Enterprise |
+| `rungated-judge` | reviews held actions | not trained yet, Enterprise |
 
 The models come with Enterprise. The rules are free and work without them. You can also load your own ONNX classifier, NER model or embedder. The training code and the evaluation are the same ones described in the docs.
 

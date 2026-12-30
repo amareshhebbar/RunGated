@@ -32,12 +32,10 @@ Enterprise adds `bus.kind: nats` so every decision is persisted before it is pro
 ## Models
 
 ```yaml
-embed:
-  enabled: true
-  model: rungated-embed-mini
 tier1:
   enabled: true
   model: rungated-guard-mini
+  ner_model: rungated-pii-small
 cloud:
   classifier: rungated-guard-small
   ner: rungated-pii-small

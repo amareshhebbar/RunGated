@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.1
+
+`rungated-pii-small` is in private beta. It finds personal data, so the gateway can hide it before a model sees it. `examples/try_models/try_pii.py` shows what gets hidden.
+
+Three fixes for personal data models. A password that a model finds now counts as a secret, and a medical record number as health data. Before, both were ordinary personal data, so a rule for `secret.*` or `phi.*` missed them. Long texts get more time. If a text is too long to read in full, the action is marked as not fully checked, and what was found is kept.
+
+The model list is shorter. `rungated-embed-mini` and `rungated-embed-multi` failed our test. `rungated-guard-large` and `rungated-pii-multi` were never trained. All four were never released. You can still load your own embedder.
+
 ## 0.12.0
 
 Local models now read the whole text. Before, a text longer than about 2,400 tokens was read at the start and the end only. Text that a web page hides is checked on its own. A text that is too long to read in time is held, and the score so far is kept.
