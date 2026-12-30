@@ -947,3 +947,12 @@ body {
 @media screen and (max-width: 44.9844em) {
   .md-typeset table:not([class]) th { font-size: 0.85rem; }
 }
+
+.rg-home {
+  color: inherit;
+  pointer-events: auto;
+}
+
+.md-header__title--active .rg-home {
+  pointer-events: none;
+}

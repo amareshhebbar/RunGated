@@ -11,6 +11,7 @@ copyright: Rungated is open source under Apache 2.0
 
 theme:
   name: material
+  custom_dir: overrides
   language: en
   logo: assets/logo.svg
   favicon: assets/favicon.svg
@@ -52,6 +53,7 @@ extra_css:
   - assets/extra.css
 
 extra:
+  homepage: https://rungated.amareshhebbar.workers.dev/
   generator: false
   social:
     - icon: fontawesome/brands/github
