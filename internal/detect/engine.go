@@ -40,6 +40,7 @@ type Engine struct {
 	Tier1Timeout        time.Duration
 	Tier1PerKB          time.Duration
 	ClassifierThreshold float64
+	UserWeight          float64
 	NERLabels           map[string]string
 	MaxScanBytes        int
 }
@@ -49,6 +50,7 @@ func NewEngine() *Engine {
 		Limiter:             NewLimiter(),
 		Tier1Timeout:        40 * time.Millisecond,
 		ClassifierThreshold: 0.5,
+		UserWeight:          0.35,
 		MaxScanBytes:        512 * 1024,
 		NERLabels: map[string]string{
 			"person": "pii.person", "per": "pii.person", "name": "pii.person",
@@ -205,7 +207,7 @@ func (e *Engine) Run(ctx context.Context, a *core.Action, m *manifest.Manifest) 
 				src := a.Texts[idx].Source
 				f := core.Finding{Detector: e.Classifier.Name(), Tier: 1, Category: core.CatInjection, Rule: "classifier", Severity: pr, Confidence: 0.9, Message: "prompt injection classifier flagged " + string(src) + " content", Span: &core.Span{Part: idx, Start: 0, End: len(a.Texts[idx].Text)}}
 				if src == core.SourceUser {
-					f.Severity *= 0.85
+					f.Severity *= e.UserWeight
 				}
 				if quarantinable(a, src) {
 					f.Redactable = true
@@ -231,7 +233,7 @@ func (e *Engine) Run(ctx context.Context, a *core.Action, m *manifest.Manifest) 
 						return
 					}
 				}
-				for _, en := range ents {
+				for _, en := range wholeDates(nerTexts[k], ents, e.NERLabels) {
 					cls := e.NERLabels[strings.ToLower(en.Label)]
 					if cls == "" {
 						cls = "pii." + strings.ReplaceAll(strings.ToLower(en.Label), " ", "_")

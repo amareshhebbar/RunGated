@@ -241,6 +241,9 @@ func (a *App) setupModels(cfg *config.Config) error {
 	if cfg.Tier1.Threshold > 0 {
 		a.Detect.ClassifierThreshold = cfg.Tier1.Threshold
 	}
+	if w := cfg.Tier1.UserWeight; w > 0 {
+		a.Detect.UserWeight = min(w, 1)
+	}
 	if cfg.Tier1.Enabled || cfg.Embed.Enabled {
 		a.Detect.Tier1Timeout = localModelTimeout
 		a.Detect.Tier1PerKB = localModelPerKB

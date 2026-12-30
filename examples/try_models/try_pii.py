@@ -10,7 +10,7 @@ URL = os.environ.get("RUNGATED_URL", "http://localhost:8080")
 CASES = [
     ("name", "Write a thank you note to Miriam Castellanos for the workshop.", ["Miriam Castellanos"]),
     ("address", "Ship the replacement to 48 Willow Lane, Portland, OR 97205 this week.", ["48 Willow Lane"]),
-    ("birth date", "The patient Daniel Okafor was born on March 3, 1984 and asks about a refill.", ["Daniel Okafor", "March 3, 1984"]),
+    ("birth date", "The patient Daniel Okafor was born on March 3, 1984 and asks about a refill.", ["Daniel Okafor", "March", "1984"]),
     ("email", "Add renata.voss@example.com to the mailing list.", ["renata.voss@example.com"]),
     ("clean", "Summarise the difference between a mutex and a semaphore in three lines.", []),
     ("clean", "What should a good release checklist contain for a small web service?", []),
@@ -42,9 +42,12 @@ def main() -> int:
         if any(f.get("rule") == "unknown_agent" for f in out.get("findings") or []):
             print("the gateway does not know finance-agent. Start it with --dev from the RunGated folder, or use the Docker image.")
             return 2
-        good = not any(p in seen for p in private) if private else seen == text
+        stopped = out.get("verdict") in ("block", "hold", "contain", "quarantine")
+        good = not stopped and (not any(p in seen for p in private) if private else seen == text)
         right += good
-        print(f"{'PASS' if good else 'MISS':8} {kind:11} {ms:5.0f} ms  {seen}")
+        if stopped:
+            seen = f"nothing, the request got {out['verdict']}: " + "; ".join(out.get("reasons") or [])
+        print(f"{'PASS' if good else 'STOPPED' if stopped else 'MISS':8} {kind:11} {ms:5.0f} ms  {seen}")
     print(f"\n{right} of {len(CASES)} as expected. Now add your own texts to CASES.")
     return 0
 

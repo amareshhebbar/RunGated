@@ -119,6 +119,7 @@ type Tier1Config struct {
 	NERThreshold     float64 `yaml:"ner_threshold"`
 	InjectionIndex   *int    `yaml:"injection_index"`
 	Threshold        float64 `yaml:"threshold"`
+	UserWeight       float64 `yaml:"user_weight"`
 	PoolSize         int     `yaml:"pool_size"`
 	Threads          int     `yaml:"threads"`
 	MaxLen           int     `yaml:"max_len"`

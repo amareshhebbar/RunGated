@@ -21,6 +21,8 @@ tier1:
 
 `injection_index` is the logit that means attack. Leave it out for a single logit model.
 
+A user is allowed to give orders, so a guard hit on the text of a user is only a warning. It does not block the request. The built in jailbreak rules still work as before. If anyone on the internet can write to your agent and your guard is trained for jailbreaks, make it stricter with `user_weight: 0.85`. The default is `0.35`.
+
 ## Named entity recognition
 
 A token classification model with `labels.json` next to it, or a GLiNER export. The gateway detects GLiNER by its `span_idx` input.
