@@ -5,11 +5,15 @@ package onnx
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
+
+	"github.com/amareshhebbar/rungated/internal/detect"
 )
 
 const tiny = "testdata/tiny"
@@ -137,6 +141,21 @@ func TestTokenNER(t *testing.T) {
 		if e.NERText[ents[i].Start:ents[i].End] != w.Text {
 			t.Errorf("entity %d: offsets %d,%d do not slice to %q", i, ents[i].Start, ents[i].End, w.Text)
 		}
+	}
+}
+
+func TestTokenNERSaysWhenItDidNotReadAll(t *testing.T) {
+	c := cfg(t)
+	c.MaxLen, c.NERMaxLen, c.Stride, c.MaxWindows = 16, 16, 4, 2
+	m, err := Load(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Close()
+	_, err = m.NER.Extract(context.Background(), strings.Repeat("the meeting is on monday and ", 40))
+	var part *detect.PartialError
+	if !errors.As(err, &part) || part.Read != 2 || part.Total <= 2 {
+		t.Fatalf("want a partial error, got %v", err)
 	}
 }
 

@@ -95,7 +95,9 @@ func splitBIO(label string) (string, string) {
 
 func (n *NER) Extract(ctx context.Context, text string) ([]detect.Entity, error) {
 	var all []detect.Entity
-	for _, w := range spread(makeWindows(n.tk, text, n.maxLen, n.stride), n.maxWin) {
+	windows := makeWindows(n.tk, text, n.maxLen, n.stride)
+	read := spread(windows, n.maxWin)
+	for _, w := range read {
 		enc := n.tk.EncodeTruncated(w.text, n.maxLen)
 		if enc.Len() == 0 {
 			continue
@@ -108,6 +110,9 @@ func (n *NER) Extract(ctx context.Context, text string) ([]detect.Entity, error)
 			return nil, fmt.Errorf("onnx: unexpected ner output shape %v for %d tokens and %d labels", res.shape, enc.Len(), len(n.labels))
 		}
 		all = append(all, n.decode(text, w, enc, res)...)
+	}
+	if len(read) < len(windows) {
+		return dedupe(all), &detect.PartialError{Read: len(read), Total: len(windows)}
 	}
 	return dedupe(all), nil
 }

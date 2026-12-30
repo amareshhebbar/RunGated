@@ -58,6 +58,7 @@ func NewEngine() *Engine {
 			"date of birth": "pii.dob", "medical condition": "phi.condition", "medication": "phi.medication",
 			"credit card number": "pci.card", "social security number": "pii.ssn", "passport number": "pii.passport",
 			"bank account number": "pii.bank_account", "ip address": "pii.ip",
+			"password": "secret.password", "medical record": "phi.mrn", "government id": "pii.government_id", "driver license": "pii.driver_license",
 		},
 	}
 }
@@ -133,6 +134,7 @@ func (e *Engine) Run(ctx context.Context, a *core.Action, m *manifest.Manifest) 
 	var res Result
 	var injTexts []string
 	var injParts []int
+	var nerTexts []string
 	var nerParts []int
 	for i, p := range a.Texts {
 		text := e.scanText(p.Text)
@@ -140,6 +142,7 @@ func (e *Engine) Run(ctx context.Context, a *core.Action, m *manifest.Manifest) 
 			res.Findings = append(res.Findings, e.Secrets.Scan(i, text)...)
 			res.Findings = append(res.Findings, inboundBulk(a, p.Source, e.PII.Scan(i, text))...)
 			if e.NER != nil && (a.Kind == core.KindLLMRequest || a.Kind == core.KindToolCall || a.Kind == core.KindEgressRequest) && p.Source != core.SourceAssistant && p.Source != core.SourceSystem {
+				nerTexts = append(nerTexts, text)
 				nerParts = append(nerParts, i)
 			}
 		}
@@ -175,7 +178,7 @@ func (e *Engine) Run(ctx context.Context, a *core.Action, m *manifest.Manifest) 
 		return res
 	}
 	start := time.Now()
-	tctx, cancel := context.WithTimeout(ctx, e.tier1Budget(injTexts))
+	tctx, cancel := context.WithTimeout(ctx, max(e.tier1Budget(injTexts), e.tier1Budget(nerTexts)))
 	defer cancel()
 	var wg sync.WaitGroup
 	var mu sync.Mutex
@@ -216,14 +219,17 @@ func (e *Engine) Run(ctx context.Context, a *core.Action, m *manifest.Manifest) 
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for _, idx := range nerParts {
-				ents, err := e.NER.Extract(tctx, e.scanText(a.Texts[idx].Text))
+			for k, idx := range nerParts {
+				ents, err := e.NER.Extract(tctx, nerTexts[k])
 				mu.Lock()
 				if err != nil {
 					res.Degraded = true
 					res.Errors = append(res.Errors, e.NER.Name()+": "+err.Error())
-					mu.Unlock()
-					return
+					var part *PartialError
+					if !errors.As(err, &part) {
+						mu.Unlock()
+						return
+					}
 				}
 				for _, en := range ents {
 					cls := e.NERLabels[strings.ToLower(en.Label)]
@@ -231,7 +237,7 @@ func (e *Engine) Run(ctx context.Context, a *core.Action, m *manifest.Manifest) 
 						cls = "pii." + strings.ReplaceAll(strings.ToLower(en.Label), " ", "_")
 					}
 					sev := 0.3
-					if strings.HasPrefix(cls, "phi.") || cls == "pii.ssn" || cls == "pci.card" {
+					if strings.HasPrefix(cls, "phi.") || strings.HasPrefix(cls, "secret.") || cls == "pii.ssn" || cls == "pci.card" {
 						sev = 0.7
 					}
 					res.Findings = append(res.Findings, core.Finding{Detector: e.NER.Name(), Tier: 1, Category: categoryOf(cls), Rule: "ner." + en.Label, Severity: sev, Confidence: math.Min(0.99, en.Score), Message: "entity detected: " + cls, DataClass: cls, Span: &core.Span{Part: idx, Start: en.Start, End: en.End}, Redactable: true, Match: en.Text})
