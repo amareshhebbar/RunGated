@@ -51,6 +51,20 @@
   <div class="table tight eight" tabindex="0" role="region" aria-label="The models"><table><thead><tr><th>Model</th><th>What it does</th><th>Size</th><th>Languages</th><th>Status</th><th>Benchmark</th></tr></thead><tbody><tr><th>guard mini</th><td data-l="What it does">Finds hidden instructions</td><td data-l="Size">70M</td><td data-l="Languages">English</td><td data-l="Status"><b class="tag">Private beta</b></td><td data-l="Benchmark"><button type="button" class="proof" data-bench="guard-mini" aria-haspopup="dialog" aria-label="Open the benchmark of guard mini"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="x"></i><i class="x"></i></span><span>Benchmark</span></button></td></tr><tr><th>guard small</th><td data-l="What it does">The same. Misses less, runs 3 times slower</td><td data-l="Size">184M</td><td data-l="Languages">English</td><td data-l="Status"><b class="tag">Trained, not out</b></td><td data-l="Benchmark"><button type="button" class="proof" data-bench="guard-small" aria-haspopup="dialog" aria-label="Open the benchmark of guard small"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="x"></i></span><span>Benchmark</span></button></td></tr><tr><th>pii small</th><td data-l="What it does">Finds personal data to hide</td><td data-l="Size">141M</td><td data-l="Languages">English</td><td data-l="Status"><b class="tag">Private beta</b></td><td data-l="Benchmark"><button type="button" class="proof" data-bench="pii-small" aria-haspopup="dialog" aria-label="Open the benchmark of pii small"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>Benchmark</span></button></td></tr><tr><th>judge</th><td data-l="What it does">Reviews actions that wait</td><td data-l="Size">1.5B</td><td data-l="Languages">English</td><td data-l="Status"><b class="tag">Not out yet</b></td><td data-l="Benchmark"><span class="none">Not trained yet</span></td></tr></tbody></table></div>
 </section>
 
+<section class="slab pine" id="sees">
+  <h2>What the model sees</h2>
+  <p class="lead">Real output of pii small, on made up people. The tool still gets the real value. The model does not.</p>
+  <div class="code out"><pre tabindex="0">you    Write a thank you note to Miriam Castellanos for the workshop.
+model  Write a thank you note to [[PII_PERSON_7FAB9886]] for the workshop.
+
+you    Ship the replacement to 48 Willow Lane, Portland, OR 97205 this week.
+model  Ship the replacement to [[PII_ADDRESS_7F389911]], Portland, OR 97205 this week.
+
+you    The patient Daniel Okafor was born on March 3, 1984 and asks about a refill.
+model  The patient [[PII_PERSON_DAC570FF]] was born on [[PII_DOB_7D31E44F]] and asks about a refill.</pre></div>
+  <p>It leaves the city and the ZIP code. On a laptop, one short check took 15 to 45 ms with guard mini and pii small both on.</p>
+</section>
+
 <section class="slab lilac" id="dropped">
   <h2>What we dropped</h2>
   <p class="lead">We planned eight models. Two failed, and two we chose not to train. A short list that works is better.</p>
@@ -75,7 +89,7 @@
   <h2>How to get it</h2>
   <div class="row">
     <div class="txt"><h3>1. Ask</h3><p>Tell us what your agent does and what it reads. We say yes if the model fits, and no if it does not.</p><p><a data-ask="Access to the RunGated models" href="mailto:rungated.ai@gmail.com?subject=Access%20to%20the%20RunGated%20models">Ask for access</a></p></div>
-    <div class="txt"><h3>2. Get two things</h3><p>The model folders and a licence. The models are encrypted. They open only inside the Enterprise gateway, and only until the day your licence ends.</p></div>
+    <div class="txt"><h3>2. Get two things</h3><p>The model folders and a licence. The models are encrypted. They open only inside the Enterprise gateway, and only until the day your licence ends. You need Linux on an Intel or AMD machine.</p></div>
   </div>
   <div class="row">
     <div class="txt"><h3>3. Run it</h3><div class="code copyable"><pre tabindex="0">export RUNGATED_MODELS_DIR=/srv/models
@@ -99,7 +113,7 @@ rungated serve --config rungated.yaml</pre></div><p>It needs no internet. Your t
     <li><strong>PiSSA, 33.7%</strong><span>LoRA that starts from the model's strongest directions.</span></li>
     <li><strong>DoRA, 32.2%</strong><span>LoRA that also learns how strong each part should be.</span></li>
     <li><strong>Full tuning, 21.6%</strong><span>Every weight learns. Needs the most memory.</span></li>
-    <li><strong>For the judge</strong><span>LoRA, DoRA and QLoRA, which shrinks the frozen part to 4 bits.</span></li>
+    <li><strong>For the judge</strong><span>Not trained yet. The first run will use LoRA.</span></li>
   </ul>
 </section>
 
@@ -112,10 +126,11 @@ rungated serve --config rungated.yaml</pre></div><p>It needs no internet. Your t
   </ol>
 </section>
 
-<section class="slab pine">
+<section class="slab pine" id="guess">
   <h2>A model is a guess</h2>
   <div class="row">
     <div class="txt"><h3>It will miss some</h3><p>Every detector does. So RunGated does not lean on them alone. The rulebook still says which tools, limits and addresses the agent may use.</p></div>
+    <div class="txt"><h3>You are the boss</h3><p>A guard looks for orders inside emails, pages and tool results. If you give the order yourself, a hit is only a warning.</p></div>
     <div class="txt"><h3>You can check it</h3><p>Each model comes with its test table, its training data list and a checksum for every file. It runs inside your gateway, so your text stays with you.</p></div>
   </div>
   <div class="btns"><a class="btn" href="plans.html">See Free and Enterprise</a><a class="btn line" data-docs="/en/latest/models/overview/" href="https://rungated.readthedocs.io/en/latest/models/overview/">Read the model docs</a></div>

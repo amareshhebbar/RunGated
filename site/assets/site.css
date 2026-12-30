@@ -572,3 +572,5 @@ html { scrollbar-color: #6f7466 var(--black); }
   .eight td:nth-child(5) { justify-self: end; }
 }
 @media (prefers-reduced-motion: reduce) { .bench[open] { animation: none; } .crowd i, .crowd-gate, .proof i { transition: none; } }
+
+#sees pre{white-space:pre-wrap;overflow-wrap:anywhere}
