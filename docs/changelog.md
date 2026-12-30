@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.3
+
+A privacy fix for the LLM proxy. Update if you use it with `privacy.redactBeforeModel`. When an agent calls a tool, the gateway puts the real values back for the tool. On the next turn, the chat history sent those values to the model again, for example the address in a `send_email` call. The arguments of earlier tool calls are now scanned too, for OpenAI chat, OpenAI responses and Anthropic messages. Personal data models now also read earlier answers of the assistant.
+
 ## 0.12.2
 
 A guard model no longer blocks a normal request from a user. A guard looks for orders inside data, such as an email or a web page, but a user is allowed to give orders. "Add this address to the mailing list" was blocked in our own test. A hit on the text of a user is now a warning. Text from tools, files and the web is treated as before, and so are the jailbreak rules. Set `tier1.user_weight` to change it.
