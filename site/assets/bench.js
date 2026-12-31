@@ -5,6 +5,7 @@
   var TESTS = {
     inject: { name: "InjecAgent", kind: A, what: "plain orders hidden in tool results. Written by another team." },
     bipia: { name: "BIPIA", kind: A, what: "orders hidden in emails, tables and code. Written by another team." },
+    blind: { name: "Blind test", kind: A, what: "new attacks we wrote after the training. A small test, so the score can be off by 18 points." },
     exam: { name: "Our exam", kind: A, what: "attacks from our own exam, with wording that training never saw." },
     clean: { name: "Clean text", kind: C, what: "normal emails, tickets, pages, code and tool results." },
     clean200: { name: "Clean text", kind: C, what: "normal documents from the public tests." },
@@ -14,7 +15,8 @@
     "guard-mini": {
       name: "Guard mini",
       runs: [
-        { name: "Round 3", log: "guard_mini_3", tests: { inject: [81.1, 1054], bipia: [88.9, 750], exam: [93.0, 2097], clean: [0.5, 3403] }, facts: [["81,988", "training texts"], ["10,252", "steps"], ["65 min", "on one T4 GPU"], ["8.4 GB", "GPU memory"]], note: "One check still fails. It flags 5.2% of normal requests inside tool results, and our limit is 1%." },
+        { name: "Round 4", log: "guard_mini_4", tests: { inject: [88.3, 1054], bipia: [95.7, 750], blind: [52.0, 25], exam: [91.7, 3041], clean: [0.5, 4289] }, facts: [["95,445", "training texts"], ["11,932", "steps"], ["73 min", "on one T4 GPU"], ["8.4 GB", "GPU memory"]], note: "It learned quiet attacks. But it failed our blind test: it caught 13 of 25, and the goal was 70%." },
+        { name: "Round 3", log: "guard_mini_3", tests: { inject: [81.1, 1054], bipia: [88.9, 750], exam: [93.0, 2097], clean: [0.5, 3403] }, facts: [["81,988", "training texts"], ["10,252", "steps"], ["65 min", "on one T4 GPU"], ["8.4 GB", "GPU memory"]], note: "Its exam was an older and easier one. On the exam of round 4 it catches only 55.7%, because it never learned quiet attacks." },
         { name: "Round 2", log: "guard_mini_2", tests: { inject: [54.1, 1054], bipia: [86.1, 750], exam: [72.3, 2097], clean: [1.6, 3403] }, facts: [["76,878", "training texts"], ["9,612", "steps"], ["66 min", "on one T4 GPU"], ["8.4 GB", "GPU memory"]], note: "Stricter than round 1, but it let plain orders pass." },
         { name: "Round 1", log: "guard_mini_1", tests: { inject: [88.9, 1054], bipia: [95.6, 750], exam: [35.6, 1596], clean: [11.2, 3142] }, facts: [["5,964", "steps"], ["34 min", "on one T4 GPU"], ["8.4 GB", "GPU memory"]], note: "It caught a lot because it flagged far too much. Its exam was an older one, with fewer texts." },
         RIVAL

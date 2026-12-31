@@ -16,7 +16,7 @@
 
 **Do I need a model?** No. The rules and the rulebook are free and work without one. A model catches attacks that are only a plain sentence, and finds names and addresses. See [Models](models/overview.md).
 
-**Which models can I use today?** `rungated-guard-mini` finds hidden instructions and `rungated-pii-small` finds personal data. Both are in private beta and part of Enterprise. You can also load your own ONNX model for free.
+**Which models can I use today?** `rungated-guard-mini` finds hidden instructions and `rungated-pii-small` finds personal data. Both are in private beta and part of Enterprise. Guard mini still misses about half of the attacks that look like normal text, see the [blind test](models/overview.md#the-blind-test). You can also load your own ONNX model for free.
 
 **Can I run the models on a Mac?** Not yet. The model pack needs Linux on an Intel or AMD machine. The free gateway runs on macOS.
 
