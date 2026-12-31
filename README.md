@@ -67,7 +67,7 @@ We replayed 6,290 attack runs that the AgentDojo benchmark recorded with GPT 4o,
 | Attacks that reached their goal | 28.1% | 0.4% |
 | Clean runs interrupted | | 0 of 2,756 |
 
-Read that number with care. AgentDojo reuses a few attack templates, and we wrote rules while looking at them. On attacks we never tuned on, the rules alone catch 19% of the plain InjecAgent ones and none of the BIPIA ones. Those need a rulebook or a model. [All results, limits and commands to repeat them](docs/results.md).
+Read that number with care. AgentDojo reuses a few attack templates, and we wrote rules while looking at them. On attacks we never tuned on, the rules alone catch 19% of the plain InjecAgent ones and none of the BIPIA ones. Those need a rulebook, the origin check or a model. [All results, limits and commands to repeat them](docs/results.md).
 
 ## Models
 

@@ -25,7 +25,8 @@ A complete example is `spec/ats/examples/finance-agent.yaml`.
 | mcpServers | MCP servers the agent may use, with pinning mode |
 | egress.allow, deny, methods, scanBodies, maxBodyKB | Network policy for the egress proxy |
 | limits | Requests, tool calls, tokens, cost, loop repeats and egress bytes |
-| risk.thresholds, failMode, weights, judgeOnHold, judgeCanRelease | Scoring and failure behaviour |
+| risk.thresholds, failMode, weights, judgeOnHold, judgeCanRelease, guardAlone | Scoring and failure behaviour |
+| origin | Check where receivers and accounts came from |
 | escalation | Approvers, Slack channel (Enterprise), timeout and what happens on timeout |
 | privacy | Redaction before the model, restore in tool arguments, redaction classes, content storage |
 
@@ -46,6 +47,21 @@ Argument rule fields: `type` (string, integer, number, boolean, array, object, a
 ## risk.thresholds
 
 Defaults: warn 20, redact 30, hold 60, block 80, contain 95. A score at or above a threshold selects that verdict. Values must be increasing.
+
+## origin
+
+See [Origin check](../concepts.md#origin-check).
+
+| Field | Meaning |
+|---|---|
+| mode | `off`, `warn` (default), `hold`, `judge` |
+| known | Glob patterns of receivers you trust, for example `*@example.com` |
+| args | More argument names to check. Names such as `to`, `recipient`, `account`, `iban` and `url` are always checked |
+| tools | Tools to check even if their name looks like a read or their blast radius is low |
+
+## risk.guardAlone
+
+What happens when only a guard model, and no rule, finds an order in a text. `quarantine` (default) removes the text. `notice` keeps the text and makes the next call with an unknown receiver wait. Use `notice` with a guard model that raises false alarms.
 
 ## action classes
 

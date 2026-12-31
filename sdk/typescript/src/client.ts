@@ -182,6 +182,11 @@ export class Rungated {
     return doEnforce ? enforce(d) : d;
   }
 
+  async userRequest(text: string): Promise<{ session_id: string; saved: boolean }> {
+    if (!this.sessionId) throw new RungatedError("set a session first, for example client.withSession(\"chat-42\")");
+    return this.request("POST", "/v1/sessions/request", { json: { agent_id: this.agentId, session_id: this.sessionId, text } });
+  }
+
   async restore(value: string): Promise<string>;
   async restore<T extends object>(value: T): Promise<T>;
   async restore(value: unknown): Promise<unknown> {

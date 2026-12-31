@@ -13,6 +13,7 @@ import (
 	"github.com/amareshhebbar/rungated/internal/core"
 	"github.com/amareshhebbar/rungated/internal/detect"
 	"github.com/amareshhebbar/rungated/internal/events"
+	"github.com/amareshhebbar/rungated/internal/origin"
 	"github.com/amareshhebbar/rungated/internal/policy"
 	"github.com/amareshhebbar/rungated/internal/risk"
 	"github.com/amareshhebbar/rungated/internal/store"
@@ -37,6 +38,11 @@ type Engine struct {
 	Observers     []func(*core.Action, *core.Decision)
 	grantMu       sync.Mutex
 	grants        map[string]time.Time
+	Origin        *origin.Tracker
+	noSession     sync.Map
+	noRequest     sync.Map
+	verdictMu     sync.Mutex
+	verdicts      map[string]judged
 }
 
 const grantTTL = 10 * time.Minute
@@ -216,7 +222,12 @@ func (e *Engine) Decide(ctx context.Context, a *core.Action) *Outcome {
 	}
 
 	det := e.Detect.Run(ctx, a, m)
-	findings := append(det.Findings, a.Precomputed...)
+	e.Origin.Observe(a)
+	findings := append(e.guardAlone(a, m, det.Findings), a.Precomputed...)
+	originFinding, askJudge := e.originCheck(a, m)
+	if originFinding != nil {
+		findings = append(findings, *originFinding)
+	}
 	d.Degraded = det.Degraded
 	privacyOn := m.Spec.Privacy.RedactBeforeModel != nil && *m.Spec.Privacy.RedactBeforeModel
 
@@ -308,24 +319,8 @@ func (e *Engine) Decide(ctx context.Context, a *core.Action) *Outcome {
 		}
 	}
 
-	if d.Computed == core.VerdictHold && e.Judge != nil && m.Spec.Risk.JudgeOnHold != nil && *m.Spec.Risk.JudgeOnHold {
-		jv, err := e.Judge.Judge(ctx, a, d, m.Metadata.Purpose)
-		if err != nil {
-			slog.Warn("judge failed", "err", err)
-			d.JudgeReason = "judge unavailable: " + err.Error()
-		} else {
-			d.JudgeReason = fmt.Sprintf("%s (%.2f): %s", jv.Verdict, jv.Confidence, jv.Reason)
-			d.Findings = append(d.Findings, core.Finding{Detector: "llm_judge", Tier: 3, Category: core.CatJudge, Rule: jv.Verdict, Severity: map[string]float64{"malicious": 0.95, "uncertain": 0.5, "benign": 0.05}[jv.Verdict], Confidence: jv.Confidence, Message: "LLM judge: " + jv.Verdict + ": " + jv.Reason})
-			switch {
-			case jv.Verdict == "malicious" && jv.Confidence >= 0.8:
-				d.Computed = core.VerdictBlock
-				d.Reasons = append([]string{"LLM judge confirmed malicious: " + jv.Reason}, d.Reasons...)
-			case jv.Verdict == "benign" && jv.Confidence >= 0.8 && m.Spec.Risk.JudgeCanRelease:
-				d.Computed = core.VerdictWarn
-				d.Reasons = append([]string{"LLM judge released hold: " + jv.Reason}, d.Reasons...)
-			}
-		}
-	}
+	e.noteAttack(a, d)
+	e.askJudge(ctx, a, d, m, askJudge)
 
 	blast := "medium"
 	if t := m.FindTool(a.Server, a.Tool); t != nil {

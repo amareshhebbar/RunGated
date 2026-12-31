@@ -29,7 +29,7 @@ open http://localhost:8080
 
 ## Start here
 
-On 6,290 recorded AgentDojo attack runs, attacks that reached their goal fell from 28.1% to 0.4%, with none of 2,756 clean runs interrupted. [Read what that does and does not prove](results.md).
+On 6,290 recorded AgentDojo attack runs, attacks that reached their goal fell from 28.1% to 0.4%, with none of 2,756 clean runs interrupted. This comes from rules that know the attack texts of AgentDojo. On plain attacks they had not seen, they catch 19% or less. [Read what that does and does not prove](results.md).
 
 ## Find your page
 

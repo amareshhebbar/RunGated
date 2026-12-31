@@ -60,6 +60,8 @@ judge:
 
 Turn it on per agent with `risk.judgeOnHold: true` in the rulebook.
 
+The judge can also decide about receivers that did not come from the user. Set `origin.mode: judge`. The judge then gets the request of the user. It must be at least 80% sure to let a call pass or to block it. If it is not sure, a person decides. We have not measured a judge in this role yet, so start with `warn`.
+
 ## Event bus and sinks
 
 ```yaml

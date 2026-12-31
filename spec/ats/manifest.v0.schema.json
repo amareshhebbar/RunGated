@@ -144,7 +144,8 @@
             "failMode": {"enum": ["open", "closed"]},
             "weights": {"type": "object", "additionalProperties": {"type": "number"}},
             "judgeOnHold": {"type": "boolean"},
-            "judgeCanRelease": {"type": "boolean"}
+            "judgeCanRelease": {"type": "boolean"},
+            "guardAlone": {"enum": ["quarantine", "notice"]}
           }
         },
         "escalation": {
@@ -165,6 +166,16 @@
             "restoreInToolArgs": {"type": "boolean"},
             "redactClasses": {"$ref": "#/$defs/stringList"},
             "storeContent": {"type": "boolean"}
+          }
+        },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {"enum": ["off", "warn", "hold", "judge"]},
+            "args": {"$ref": "#/$defs/stringList"},
+            "tools": {"$ref": "#/$defs/stringList"},
+            "known": {"$ref": "#/$defs/stringList"}
           }
         }
       }

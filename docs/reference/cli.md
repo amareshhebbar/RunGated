@@ -13,7 +13,7 @@ rungated <command>
   mcp-stdio --gateway URL --server NAME --agent ID (--key K | --token T) -- command args...
   tier1 bench --classifier F [--ner F] [--tokenizer F] ...
   bench gen|run
-  bench agentdojo --runs DIR [--pipeline P] [--rulebook none|seen|unseen] [--report F] [--md F]
+  bench agentdojo --runs DIR [--pipeline P] [--rulebook none|seen|unseen] [--origin off|warn|hold] [--no-text-rules] [--cases F] [--report F] [--md F]
   init --id ID [--from-gateway URL | --from-events F]
   demo <mock-llm|poisoned-mcp|evil-web> [--listen ADDR]
   models list

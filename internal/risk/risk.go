@@ -22,6 +22,7 @@ var DefaultWeights = map[core.Category]float64{
 	core.CatCost:      1.0,
 	core.CatPin:       1.0,
 	core.CatExfil:     1.0,
+	core.CatOrigin:    1.0,
 	core.CatJudge:     1.0,
 	core.CatContain:   1.0,
 	core.CatScope:     1.0,

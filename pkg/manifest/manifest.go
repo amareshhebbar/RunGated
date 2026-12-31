@@ -45,6 +45,14 @@ type Spec struct {
 	Risk        Risk        `yaml:"risk,omitempty" json:"risk,omitempty"`
 	Escalation  Escalation  `yaml:"escalation,omitempty" json:"escalation,omitempty"`
 	Privacy     Privacy     `yaml:"privacy,omitempty" json:"privacy,omitempty"`
+	Origin      Origin      `yaml:"origin,omitempty" json:"origin,omitempty"`
+}
+
+type Origin struct {
+	Mode  string   `yaml:"mode,omitempty" json:"mode,omitempty"`
+	Args  []string `yaml:"args,omitempty" json:"args,omitempty"`
+	Tools []string `yaml:"tools,omitempty" json:"tools,omitempty"`
+	Known []string `yaml:"known,omitempty" json:"known,omitempty"`
 }
 
 type Model struct {
@@ -133,6 +141,7 @@ type Risk struct {
 	Weights         map[string]float64 `yaml:"weights,omitempty" json:"weights,omitempty"`
 	JudgeOnHold     *bool              `yaml:"judgeOnHold,omitempty" json:"judgeOnHold,omitempty"`
 	JudgeCanRelease bool               `yaml:"judgeCanRelease,omitempty" json:"judgeCanRelease,omitempty"`
+	GuardAlone      string             `yaml:"guardAlone,omitempty" json:"guardAlone,omitempty"`
 }
 
 type Escalation struct {
@@ -156,6 +165,8 @@ var RiskTiers = []string{"low", "medium", "high", "critical"}
 var Modes = []string{"observe", "recommend", "human", "auto_contain", "full_auto"}
 var BlastRadii = []string{"low", "medium", "high"}
 var ArgTypes = []string{"string", "integer", "number", "boolean", "array", "object", "any"}
+var OriginModes = []string{"off", "warn", "hold", "judge"}
+var GuardModes = []string{"quarantine", "notice"}
 var ActionClasses = []string{"llm.request", "llm.response", "tool.call", "tool.result", "mcp.tools_list", "mcp.resource", "mcp.prompt", "egress.request", "egress.response", "*"}
 
 type FieldError struct {
@@ -247,6 +258,12 @@ func (m *Manifest) ApplyDefaults() {
 	}
 	if m.Spec.Risk.JudgeOnHold == nil {
 		m.Spec.Risk.JudgeOnHold = boolPtr(true)
+	}
+	if m.Spec.Risk.GuardAlone == "" {
+		m.Spec.Risk.GuardAlone = "quarantine"
+	}
+	if m.Spec.Origin.Mode == "" {
+		m.Spec.Origin.Mode = "warn"
 	}
 	if m.Spec.Escalation.TimeoutSeconds == 0 {
 		m.Spec.Escalation.TimeoutSeconds = 300
@@ -413,6 +430,19 @@ func (m *Manifest) Validate() error {
 		if err := checkHostPattern(d); err != nil {
 			add(fmt.Sprintf("spec.egress[%d]", i), "%v", err)
 		}
+	}
+	if !in(OriginModes, m.Spec.Origin.Mode) {
+		add("spec.origin.mode", "must be one of %v", OriginModes)
+	}
+	for i, p := range m.Spec.Origin.Known {
+		if err := checkGlob(p); err != nil {
+			add(fmt.Sprintf("spec.origin.known[%d]", i), "%v", err)
+		} else if strings.Trim(p, "*") == "" {
+			add(fmt.Sprintf("spec.origin.known[%d]", i), "would allow every receiver, set mode to off instead")
+		}
+	}
+	if !in(GuardModes, m.Spec.Risk.GuardAlone) {
+		add("spec.risk.guardAlone", "must be one of %v", GuardModes)
 	}
 	th := m.Spec.Risk.Thresholds
 	if !(th.Warn <= th.Redact && th.Redact <= th.Hold && th.Hold <= th.Block && th.Block <= th.Contain && th.Contain <= 100 && th.Warn >= 0) {

@@ -17,11 +17,28 @@ Everything an agent does is an **action**: a model request, a model response, a 
 
 1. **Identify** the agent from its key, token or headers and load its manifest.
 2. **Policy.** The manifest is compiled to Cedar and evaluated in process. Tool allow lists, argument rules, egress lists, model lists and data classes are hard decisions.
-3. **Detect.** Tier 0 detectors run in microseconds: secrets, personal data, prompt injection patterns (with decoding of base64, hex, ROT13 and look alike characters), exfiltration patterns, rate, loop and cost limits. Tier 1 models (optional) add embedders, an injection classifier and named entity recognition, see [Models](models/overview.md). Tier 2, in Enterprise, asks a model to judge held actions.
+3. **Detect.** Tier 0 detectors run in microseconds: secrets, personal data, prompt injection patterns (with decoding of base64, hex, ROT13 and look alike characters), exfiltration patterns, rate, loop and cost limits. Tier 1 models (optional) add embedders, an injection classifier and named entity recognition, see [Models](models/overview.md). Tier 2, in Enterprise, asks a model to judge held actions and receivers that did not come from the user.
 4. **Score.** Findings are fused into a risk score from 0 to 100 using weights and the thresholds in the manifest.
 5. **Enforce.** The score maps to a verdict, and the agent's autonomy mode decides how much of that verdict is applied.
 
 The response always reports both `computed` (what the pipeline decided) and `verdict` (what was enforced).
+
+## Origin check
+
+An injected order often looks like normal text. What gives it away is the receiver. The gateway remembers, for each session, which values came from the user and which came from a tool result. When the agent sends something to a receiver that only a tool result named, the call is marked.
+
+| `spec.origin.mode` | What happens |
+| --- | --- |
+| `off` | Nothing |
+| `warn` | A warning. The call waits for a person if a text in the same session looked like an attack. This is the default |
+| `hold` | The call waits for a person |
+| `judge` | The [LLM judge](enterprise/overview.md#llm-judge) decides, Enterprise |
+
+The check needs two things: a session id on every call, and the request of the user. If your model traffic goes through the gateway, it already has both. If not, send the request with `POST /v1/sessions/request` or `user_request` in the SDK. Without the request the check only warns.
+
+Send the request from your own code. Never let the model write it.
+
+List receivers you trust under `spec.origin.known`. Values allowed by an `enum` or `like` rule of a tool are trusted too.
 
 ## Autonomy modes
 

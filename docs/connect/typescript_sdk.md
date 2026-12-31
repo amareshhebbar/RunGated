@@ -35,6 +35,15 @@ const getInvoice = protect(
 
 If the gateway answers `block` or `contain`, `protect` throws `ActionBlocked` or `AgentContained`. A `hold` waits for an approval and throws `ApprovalDenied` if a person denies it. A `redact` verdict passes the redacted arguments to your function.
 
+## Tell the gateway what the user asked
+
+```ts
+const chat = rg.withSession("chat-42");
+await chat.userRequest("Pay the water bill");
+```
+
+Do this when a new message of the user arrives, if your model traffic does not go through the gateway. The [origin check](../concepts.md#origin-check) needs it.
+
 ## Adapters
 
 * `protectLangChainTools`

@@ -28,6 +28,7 @@ import (
 	"github.com/amareshhebbar/rungated/internal/llmproxy"
 	"github.com/amareshhebbar/rungated/internal/mcpproxy"
 	"github.com/amareshhebbar/rungated/internal/metrics"
+	"github.com/amareshhebbar/rungated/internal/origin"
 	"github.com/amareshhebbar/rungated/internal/policy"
 	"github.com/amareshhebbar/rungated/internal/store"
 	"github.com/amareshhebbar/rungated/internal/telemetry"
@@ -185,12 +186,16 @@ func New(ctx context.Context, cfg *config.Config, version string) (*App, error) 
 	a.Engine = &gateway.Engine{
 		Registry: a.Registry, Policy: a.Policy, Detect: a.Detect, Judge: judge, Vault: a.Vault, Approvals: a.Approvals,
 		Contain: a.Contain, Bus: a.Bus, Store: a.Store, Incidents: gateway.NewIncidents(a.Store), Stats: gateway.NewStats(),
-		UnknownAgents: cfg.UnknownAgents,
+		UnknownAgents: cfg.UnknownAgents, Origin: origin.New(),
 	}
 	a.Engine.Observers = append(a.Engine.Observers, a.Metrics.ObserveDecision)
-	a.Contain.OnKill(func(tenant, agent, session string) { a.Vault.Purge(tenant, session) })
+	a.Contain.OnKill(func(tenant, agent, session string) {
+		a.Vault.Purge(tenant, session)
+		a.Engine.Origin.Purge(tenant, agent, session)
+	})
 	a.Metrics.Gauge("rungated_active_containments", func() float64 { return float64(len(a.Contain.Active())) })
 	a.Metrics.Gauge("rungated_registered_agents", func() float64 { return float64(len(a.Registry.List(""))) })
+	a.Metrics.Gauge("rungated_origin_sessions", func() float64 { return float64(a.Engine.Origin.Sessions()) })
 	a.Metrics.Gauge("rungated_vault_sessions", func() float64 { return float64(a.Vault.Stats()["sessions"]) })
 	a.Metrics.Gauge("rungated_vault_tokens", func() float64 { return float64(a.Vault.Stats()["tokens"]) })
 

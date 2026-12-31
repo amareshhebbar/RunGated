@@ -138,6 +138,7 @@ func (a *API) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/agents/{id}/token", a.issueToken)
 
 	mux.HandleFunc("POST /v1/decide", a.decide)
+	mux.HandleFunc("POST /v1/sessions/request", a.sessionRequest)
 	mux.HandleFunc("POST /v1/restore", a.restore)
 
 	mux.HandleFunc("GET /v1/events", a.guard("read", a.listEvents))
@@ -396,6 +397,7 @@ type decideReq struct {
 	URL       string            `json:"url"`
 	Bytes     int               `json:"bytes"`
 	Meta      map[string]string `json:"meta"`
+	Request   string            `json:"user_request"`
 }
 
 var validKinds = map[core.Kind]bool{
@@ -487,6 +489,11 @@ func (a *API) decide(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	if req.Request != "" {
+		if ag := a.d.Registry.Get(id.AgentID); ag != nil {
+			a.d.Engine.Origin.SetRequest(ag.Manifest.Metadata.Tenant, id.AgentID, id.SessionID, req.Request)
+		}
+	}
 	out := a.d.Engine.Decide(r.Context(), act)
 	if out.Decision.Verdict == core.VerdictHold && r.URL.Query().Get("wait") == "true" {
 		a.d.Engine.Await(r.Context(), out)
@@ -539,6 +546,40 @@ func hostOf(u string) string {
 		s = s[:i]
 	}
 	return strings.ToLower(strings.Trim(s, "[]"))
+}
+
+func (a *API) sessionRequest(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		AgentID   string `json:"agent_id"`
+		SessionID string `json:"session_id"`
+		Text      string `json:"text"`
+	}
+	if !decodeBody(w, r, &req) {
+		return
+	}
+	id, err := a.identity(r, req.AgentID)
+	if err != nil {
+		fail(w, http.StatusUnauthorized, err.Error())
+		return
+	}
+	if req.AgentID != "" && req.AgentID != id.AgentID && id.Method != "api_key" && id.Method != "dev" {
+		fail(w, http.StatusForbidden, "agent_id does not match credentials")
+		return
+	}
+	sid := id.SessionID
+	if sid == "" {
+		sid = req.SessionID
+	}
+	ag := a.d.Registry.Get(id.AgentID)
+	if ag == nil {
+		fail(w, http.StatusNotFound, "unknown agent "+id.AgentID)
+		return
+	}
+	if !a.d.Engine.Origin.SetRequest(ag.Manifest.Metadata.Tenant, id.AgentID, sid, req.Text) {
+		fail(w, http.StatusBadRequest, "session_id and text are required")
+		return
+	}
+	writeJSON(w, 200, map[string]any{"session_id": sid, "saved": true})
 }
 
 func (a *API) restore(w http.ResponseWriter, r *http.Request) {

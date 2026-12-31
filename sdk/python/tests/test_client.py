@@ -1,3 +1,4 @@
+import asyncio
 import threading
 import time
 
@@ -165,3 +166,13 @@ def test_hold_no_wait_returns_pending(approver):
     ab, admin, url = approver
     d = ab.check_tool("transfer", {"amount": 5}, server="finance-mcp", wait=False)
     assert d.verdict == "hold" and d.blocked and d.approval_id
+
+
+def test_user_request(ab):
+    assert ab.user_request("Show me invoice 123")["saved"] is True
+    assert asyncio.run(ab.with_session("asked-2").auser_request("Show me invoice 123"))["saved"] is True
+
+
+def test_user_request_needs_a_session(ab):
+    with pytest.raises(ValueError):
+        ab.with_session("").user_request("Show me invoice 123")

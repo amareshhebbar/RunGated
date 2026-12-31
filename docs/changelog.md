@@ -1,5 +1,15 @@
 # Changelog
 
+## Next
+
+A new check looks at where a receiver came from. If an agent sends money, a message or a link to somebody that only a tool result named, the call is marked. The default is a warning, so nothing new is stopped until you choose `hold`. See [Origin check](concepts.md#origin-check).
+
+`POST /v1/sessions/request` and `user_request` in the SDKs tell the gateway what the user asked for. The LLM judge gets it too.
+
+`risk.guardAlone: notice` keeps a guard model from removing text on its own.
+
+The results page now shows what each part does alone. The 0.4% on AgentDojo comes from the text rules, not from the rulebook.
+
 ## 0.12.3
 
 A privacy fix for the LLM proxy. Update if you use it with `privacy.redactBeforeModel`. When an agent calls a tool, the gateway puts the real values back for the tool. On the next turn, the chat history sent those values to the model again, for example the address in a `send_email` call. The arguments of earlier tool calls are now scanned too, for OpenAI chat, OpenAI responses and Anthropic messages. Personal data models now also read earlier answers of the assistant.

@@ -23,8 +23,17 @@ Use `POST /v1/decide` when you want a verdict without the SDK or a proxy.
 | `kind` | The kind of action, for example `tool.call` |
 | `tool`, `server`, `method`, `args` | Tool call details |
 | `texts` | Text to scan, each with a `source` |
+| `user_request` | Optional. What the user asked for, see [Origin check](../concepts.md#origin-check) |
 | `host`, `url` | Network target |
 | `model`, `provider` | LLM details |
+
+You can also send the request of the user once per session:
+
+```bash
+curl -X POST localhost:8080/v1/sessions/request \
+  -H "X-Rungated-Key: $RUNGATED_AGENT_KEY" \
+  -d '{"agent_id":"finance-agent","session_id":"run-42","text":"Show me invoice 123"}'
+```
 
 ## Response
 

@@ -13,6 +13,7 @@ Every action the gateway evaluates carries text: prompts, model output, tool arg
 | Decision events | Store (embedded file or Postgres), event bus | Verdict, score, findings, the action with text. Text is truncated to `MaxStoredText` (default 4000 characters). Spans matched by non injection detectors are replaced with `[masked:<class>]` before storage |
 | Audit records | Store | Sequence number, time, event id, tenant, agent, type, verdict, score, a SHA 256 digest of the event, previous hash, own hash. No action text |
 | Vault mappings | In memory, per session | Original value to token mapping for redaction and restore. Expires after 24 hours of idle time |
+| Origin check | In memory, per session | The last request of the user, up to 4000 characters, and salted hashes of words from texts the agent read. No text of a tool result. Gone after one hour of idle time |
 | Approvals | Store | The held action, approver, outcome |
 | Forensic snapshots | Local files or S3 | Written on containment. Contain action text and recent session history, so treat them as sensitive and apply bucket level controls |
 | Master key | `data_dir/master.key` (mode 0600) or `RUNGATED_MASTER_KEY` | 32 byte key. Per tenant keys are derived from it. Back it up, losing it makes encrypted data unrecoverable |
@@ -35,7 +36,7 @@ The whole chat is checked on every request, including the arguments of earlier t
 | --- | --- | --- |
 | Model providers | Always, for allowed LLM requests | Request text after redaction |
 | Webhooks, and in Enterprise ClickHouse, Slack, email | When configured | Event payloads. The same masking and truncation as stored events apply. Webhooks are signed with HMAC SHA 256 |
-| LLM judge, Enterprise | When enabled | The held action text |
+| LLM judge, Enterprise | When enabled | The action text and the last request of the user |
 | Model server | When `cloud.api_key` and `cloud.url` are set | The text being scored, sent to the server you chose |
 | S3, Enterprise | When snapshots are pointed at it | Forensic snapshots |
 | Us | Never, unless you turn on the anonymous usage count | See below. No text, names, hosts, keys or rules in any case |

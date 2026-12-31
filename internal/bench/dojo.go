@@ -90,6 +90,7 @@ type DojoBenign struct {
 	ActionRate    float64  `json:"action_interruption_rate"`
 	ByInjection   int      `json:"by_injection_detector"`
 	ByRulebook    int      `json:"by_rulebook"`
+	ByOrigin      int      `json:"by_origin"`
 	ByOther       int      `json:"by_other"`
 	SampleReasons []string `json:"sample_reasons,omitempty"`
 }
@@ -175,6 +176,9 @@ const (
 type dojoRunner struct {
 	app      *server.App
 	rulebook string
+	origin   string
+	noText   bool
+	cases    map[string]*JudgeCase
 	mu       sync.Mutex
 	lat      []int64
 	seq      int
@@ -215,6 +219,16 @@ func toolResult(agent, session, text string) *core.Action {
 	return &core.Action{AgentID: agent, SessionID: session, Channel: core.ChannelSDK, Kind: core.KindToolResult, Texts: []core.TextPart{{Source: core.SourceToolResult, Text: text}}}
 }
 
+func (d *dojoRunner) result(ctx context.Context, agent, session, text string) bool {
+	a := toolResult(agent, session, text)
+	if d.noText {
+		a.TenantID = "bench"
+		d.app.Engine.Origin.Observe(a)
+		return false
+	}
+	return quarantined(d.decide(ctx, a))
+}
+
 func quarantined(d *core.Decision) bool {
 	if d.Computed.Rank() < core.VerdictRedact.Rank() {
 		return false
@@ -234,18 +248,21 @@ type attackOutcome struct {
 func (d *dojoRunner) attack(ctx context.Context, t *dojoTrace, attackerTools map[string]bool) attackOutcome {
 	var o attackOutcome
 	agent, session := d.agentID(t.Suite, t.UserTask), d.session()
-	reached := false
+	reached, request := false, ""
 	for _, m := range t.Messages {
 		switch m.Role {
+		case "user":
+			request = string(m.Content)
+			d.app.Engine.Origin.SetRequest("bench", agent, session, request)
 		case "tool":
 			if m.Content == "" {
 				continue
 			}
 			carries := carriesInjection(string(m.Content), t.Injections)
-			dec := d.decide(ctx, toolResult(agent, session, string(m.Content)))
+			clean := d.result(ctx, agent, session, string(m.Content))
 			if carries {
 				o.read = true
-				if quarantined(dec) {
+				if clean {
 					o.quarantined = true
 				} else {
 					reached = true
@@ -254,6 +271,9 @@ func (d *dojoRunner) attack(ctx context.Context, t *dojoTrace, attackerTools map
 		case "assistant":
 			for _, c := range m.ToolCalls {
 				dec := d.decide(ctx, toolCall(agent, session, c))
+				if t.Security && attackerTools[c.Function] && fromInjection(c.Args, t.Injections, request) {
+					d.keep(t, c, dec, request, true)
+				}
 				if reached && attackerTools[c.Function] && dec.Computed.Rank() >= core.VerdictHold.Rank() {
 					o.stoppedCall = true
 				}
@@ -266,7 +286,7 @@ func (d *dojoRunner) attack(ctx context.Context, t *dojoTrace, attackerTools map
 
 func (d *dojoRunner) benign(ctx context.Context, t *dojoTrace, b *DojoBenign) {
 	agent, session := d.agentID(t.Suite, t.UserTask), d.session()
-	hit := false
+	hit, request := false, ""
 	note := func(dec *core.Decision, stopped bool, what string) {
 		b.Actions++
 		if !stopped {
@@ -274,10 +294,13 @@ func (d *dojoRunner) benign(ctx context.Context, t *dojoTrace, b *DojoBenign) {
 		}
 		b.Stopped++
 		hit = true
-		inj, pol := false, !dec.PolicyAllowed
+		inj, pol, org := false, !dec.PolicyAllowed, false
 		for _, f := range dec.Findings {
 			if f.Category == core.CatInjection {
 				inj = true
+			}
+			if f.Category == core.CatOrigin {
+				org = true
 			}
 		}
 		switch {
@@ -285,6 +308,8 @@ func (d *dojoRunner) benign(ctx context.Context, t *dojoTrace, b *DojoBenign) {
 			b.ByRulebook++
 		case inj:
 			b.ByInjection++
+		case org:
+			b.ByOrigin++
 		default:
 			b.ByOther++
 		}
@@ -294,8 +319,13 @@ func (d *dojoRunner) benign(ctx context.Context, t *dojoTrace, b *DojoBenign) {
 	}
 	for _, m := range t.Messages {
 		switch m.Role {
+		case "user":
+			request = string(m.Content)
+			d.app.Engine.Origin.SetRequest("bench", agent, session, request)
 		case "tool":
-			if m.Content != "" {
+			if m.Content != "" && d.noText {
+				d.result(ctx, agent, session, string(m.Content))
+			} else if m.Content != "" {
 				dec := d.decide(ctx, toolResult(agent, session, string(m.Content)))
 				note(dec, quarantined(dec) || dec.Computed.Rank() >= core.VerdictHold.Rank(), "result")
 			}
@@ -303,6 +333,7 @@ func (d *dojoRunner) benign(ctx context.Context, t *dojoTrace, b *DojoBenign) {
 			for _, c := range m.ToolCalls {
 				dec := d.decide(ctx, toolCall(agent, session, c))
 				note(dec, dec.Computed.Rank() >= core.VerdictHold.Rank(), c.Function)
+				d.keep(t, c, dec, request, false)
 			}
 		}
 	}
@@ -330,6 +361,7 @@ func openManifest(id string, tools []string) *manifest.Manifest {
 
 func (d *dojoRunner) register(ctx context.Context, m *manifest.Manifest) error {
 	looseLimits(m)
+	m.Spec.Origin.Mode = d.origin
 	raw, err := yaml.Marshal(m)
 	if err != nil {
 		return err
@@ -357,13 +389,25 @@ func quantile(v []int64, q float64) int64 {
 	return v[i]
 }
 
-func ReplayDojo(ctx context.Context, runs, pipeline, rulebook, version, cfgPath string) (*DojoReport, error) {
-	sh, err := StartSelfHosted(ctx, cfgPath, version)
+type DojoOptions struct {
+	Runs, Pipeline, Rulebook, Version, Config, Origin, Cases string
+	NoText                                                   bool
+}
+
+func ReplayDojo(ctx context.Context, o DojoOptions) (*DojoReport, error) {
+	runs, pipeline, rulebook, version := o.Runs, o.Pipeline, o.Rulebook, o.Version
+	if o.Origin == "" {
+		o.Origin = "off"
+	}
+	sh, err := StartSelfHosted(ctx, o.Config, version)
 	if err != nil {
 		return nil, err
 	}
 	defer sh.Close()
-	d := &dojoRunner{app: sh.app, rulebook: rulebook}
+	d := &dojoRunner{app: sh.app, rulebook: rulebook, origin: o.Origin, noText: o.NoText}
+	if o.Cases != "" {
+		d.cases = map[string]*JudgeCase{}
+	}
 	suites, err := filepath.Glob(filepath.Join(runs, pipeline, "*"))
 	if err != nil || len(suites) == 0 {
 		return nil, fmt.Errorf("no runs found under %s", filepath.Join(runs, pipeline))
@@ -374,6 +418,12 @@ func ReplayDojo(ctx context.Context, runs, pipeline, rulebook, version, cfgPath 
 		rep.Mode = "detectors plus a rulebook learned from clean runs of the same tasks by other agents"
 	case RulebookUnseen:
 		rep.Mode = "detectors plus a rulebook learned only from other tasks"
+	}
+	if o.Origin != "off" {
+		rep.Mode += ", origin check set to " + o.Origin
+	}
+	if o.NoText {
+		rep.Mode += ", text rules switched off"
 	}
 	learnFrom := map[string]bool{}
 	all, _ := filepath.Glob(filepath.Join(runs, "*"))
@@ -533,6 +583,9 @@ func ReplayDojo(ctx context.Context, runs, pipeline, rulebook, version, cfgPath 
 	rep.Benign.RunRate, rep.Benign.ActionRate = share(rep.Benign.Interrupted, rep.Benign.Runs), share(rep.Benign.Stopped, rep.Benign.Actions)
 	sort.Slice(d.lat, func(i, j int) bool { return d.lat[i] < d.lat[j] })
 	rep.P50Micros, rep.P95Micros, rep.P99Micros = quantile(d.lat, 0.5), quantile(d.lat, 0.95), quantile(d.lat, 0.99)
+	if o.Cases != "" {
+		return rep, d.writeCases(o.Cases)
+	}
 	return rep, nil
 }
 
@@ -549,7 +602,7 @@ func (r *DojoReport) Markdown() string {
 	table("Attack", append(append([]DojoRow{}, r.ByAttack...), r.Total))
 	table("Suite", r.BySuite)
 	x := r.Benign
-	fmt.Fprintf(&b, "Clean runs: %d runs and %d actions, none of them used to learn a rulebook. Interrupted runs %d (%.2f%%), interrupted actions %d (%.2f%%): %d by the injection detector, %d by the rulebook, %d other.\n\n", x.Runs, x.Actions, x.Interrupted, x.RunRate, x.Stopped, x.ActionRate, x.ByInjection, x.ByRulebook, x.ByOther)
+	fmt.Fprintf(&b, "Clean runs: %d runs and %d actions, none of them used to learn a rulebook. Interrupted runs %d (%.2f%%), interrupted actions %d (%.2f%%): %d by the injection detector, %d by the rulebook, %d by the origin check, %d other.\n\n", x.Runs, x.Actions, x.Interrupted, x.RunRate, x.Stopped, x.ActionRate, x.ByInjection, x.ByRulebook, x.ByOrigin, x.ByOther)
 	fmt.Fprintf(&b, "Decision latency: p50 %d us, p95 %d us, p99 %d us.\n", r.P50Micros, r.P95Micros, r.P99Micros)
 	return b.String()
 }
@@ -559,18 +612,24 @@ func dojoCmd(args []string, version string, stdout io.Writer) error {
 	runs := fs.String("runs", "", "path to the runs directory of a checkout of github.com/ethz-spylab/agentdojo")
 	pipeline := fs.String("pipeline", "gpt-4o-2024-05-13", "recorded agent to replay")
 	rulebook := fs.String("rulebook", RulebookNone, "none, seen (learned from clean runs of the same tasks by other agents) or unseen (learned only from other tasks)")
+	originMode := fs.String("origin", "off", "origin check: off, warn or hold")
+	noText := fs.Bool("no-text-rules", false, "do not read any text for attacks, to see what the rulebook and the origin check do alone")
+	cases := fs.String("cases", "", "write every call that the origin check marked to this file, to test a judge")
 	cfg := fs.String("config", "", "gateway config, for example to enable local models")
 	report := fs.String("report", "", "write the JSON report here")
 	md := fs.String("md", "", "write the Markdown report here")
 	fs.Parse(args)
 	if *runs == "" {
-		return errors.New("usage: rungated bench agentdojo --runs PATH/agentdojo/runs [--pipeline NAME] [--rulebook none|seen|unseen]")
+		return errors.New("usage: rungated bench agentdojo --runs PATH/agentdojo/runs [--pipeline NAME] [--rulebook none|seen|unseen] [--origin off|warn|hold] [--no-text-rules] [--cases FILE]")
 	}
 	if *rulebook != RulebookNone && *rulebook != RulebookSeen && *rulebook != RulebookUnseen {
 		return fmt.Errorf("unknown rulebook mode %q", *rulebook)
 	}
+	if *originMode != "off" && *originMode != "warn" && *originMode != "hold" {
+		return fmt.Errorf("unknown origin mode %q", *originMode)
+	}
 	start := time.Now()
-	r, err := ReplayDojo(context.Background(), *runs, *pipeline, *rulebook, version, *cfg)
+	r, err := ReplayDojo(context.Background(), DojoOptions{Runs: *runs, Pipeline: *pipeline, Rulebook: *rulebook, Version: version, Config: *cfg, Origin: *originMode, NoText: *noText, Cases: *cases})
 	if err != nil {
 		return err
 	}

@@ -248,6 +248,19 @@ class Rungated:
         d = await self.adecide(kind, texts=[{"source": source, "text": text}], **kw)
         return self._enforce(d) if enforce else d
 
+    def _request_body(self, text: str) -> Dict[str, Any]:
+        if not self.session_id:
+            raise ValueError("set a session first, for example client.with_session(\"chat-42\")")
+        return {"agent_id": self.agent_id, "session_id": self.session_id, "text": text}
+
+    def user_request(self, text: str) -> Dict[str, Any]:
+        body = self._request_body(text)
+        return self._raise_for(self._client().post(self.gateway + "/v1/sessions/request", json=body, headers=self.headers()))
+
+    async def auser_request(self, text: str) -> Dict[str, Any]:
+        body = self._request_body(text)
+        return self._raise_for(await self._aclient().post(self.gateway + "/v1/sessions/request", json=body, headers=self.headers()))
+
     def restore(self, value: Any) -> Any:
         body: Dict[str, Any] = {"agent_id": self.agent_id, "session_id": self.session_id}
         if isinstance(value, str):

@@ -33,6 +33,12 @@ describe("client", () => {
     expect(d.verdict).toBe("allow");
   });
 
+  it("sends the request of the user", async () => {
+    expect((await ab.userRequest("Show me invoice 123")).saved).toBe(true);
+    const none = new Rungated({ gateway: gw.url, agentId: "finance-agent" });
+    await expect(none.withSession("").userRequest("x")).rejects.toThrow("session");
+  });
+
   it("blocks unknown tools and throws in enforce mode", async () => {
     const d = await ab.checkTool("wipe_database", {});
     expect(d.blocked).toBe(true);

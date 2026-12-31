@@ -43,7 +43,16 @@ if not decision.allowed:
 decision = rg.scan("text from an untrusted page", source="web")
 ```
 
-All methods have async versions with an `a` prefix: `adecide`, `acheck_tool`, `ascan`.
+All methods have async versions with an `a` prefix: `adecide`, `acheck_tool`, `ascan`, `auser_request`.
+
+## Tell the gateway what the user asked
+
+```python
+chat = rg.with_session("chat-42")
+chat.user_request("Pay the water bill")
+```
+
+Do this when a new message of the user arrives, if your model traffic does not go through the gateway. The [origin check](../concepts.md#origin-check) needs it.
 
 ## Frameworks
 

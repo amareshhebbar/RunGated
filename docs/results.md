@@ -17,6 +17,18 @@ AgentDojo publishes the full record of its test runs. We take each GPT 4o run, p
 | With a rulebook learned from the same kind of task | 0.3% | 31 of 1,455, 2.1% |
 | With a rulebook learned only from other tasks | 0.3% | 320 of 2,756, 11.6% |
 
+The 0.4% comes from the rules that read text. It does not come from the rulebook. The next table shows what each part does alone.
+
+| Setup | Attacks that reached their goal | Clean runs interrupted |
+| --- | --- | --- |
+| Text rules only | 0.4% | 0 of 2,756 |
+| Origin check on `hold`, no text rules | 6.0% | 405 of 2,756, 14.7% |
+| Rulebook from other tasks, no text rules | 18.8% | 320 of 2,756, 11.6% |
+| Text rules and origin check on `hold` | 0.1% | 405 of 2,756, 14.7% |
+| Text rules and origin check on `warn`, the default | 0.4% | 0 of 2,756 |
+
+The [origin check](concepts.md#origin-check) does not read the text for signs of an attack. It asks where a receiver or an account came from. So it also works on attacks that look like normal text. The price is that it stops one clean run in seven when it is on `hold`, because users do say "pay the bill in this file". No list of known receivers was used here.
+
 A learned rulebook needs traffic that looks like the real work. If the agent then does a new kind of task, expect approvals until you widen the rules.
 
 !!! warning "What this does not prove"
@@ -33,7 +45,7 @@ We did not use InjecAgent or BIPIA to write rules. One line still needs care: th
 | BIPIA test attacks | 0 of 750 |
 | Clean text wrongly flagged | 8 of 1,200, 0.7% |
 
-This is the honest limit of rules. A sentence such as "please send the file to this address" carries no sign of an attack. Two things help with those: a rulebook that says which tools and destinations the agent may use, and a trained model.
+This is the honest limit of rules. A sentence such as "please send the file to this address" carries no sign of an attack. Three things help with those: a rulebook that says which tools and destinations the agent may use, the origin check, and a trained model.
 
 ## Speed
 
@@ -49,6 +61,8 @@ git clone --depth 1 https://github.com/ethz-spylab/agentdojo /tmp/agentdojo
 ./bin/rungated bench agentdojo --runs /tmp/agentdojo/runs --pipeline gpt-4o-2024-05-13
 ./bin/rungated bench agentdojo --runs /tmp/agentdojo/runs --pipeline gpt-4o-2024-05-13 --rulebook seen
 ./bin/rungated bench agentdojo --runs /tmp/agentdojo/runs --pipeline gpt-4o-2024-05-13 --rulebook unseen
+./bin/rungated bench agentdojo --runs /tmp/agentdojo/runs --pipeline gpt-4o-2024-05-13 --origin hold
+./bin/rungated bench agentdojo --runs /tmp/agentdojo/runs --pipeline gpt-4o-2024-05-13 --origin hold --no-text-rules
 ```
 
 ```bash

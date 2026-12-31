@@ -88,6 +88,7 @@ type Action struct {
 	Meta        map[string]string `json:"meta,omitempty"`
 	Time        time.Time         `json:"time"`
 	Precomputed []Finding         `json:"-"`
+	Request     string            `json:"-"`
 }
 
 type Category string
@@ -104,6 +105,7 @@ const (
 	CatCost      Category = "cost"
 	CatPin       Category = "tool_pin"
 	CatExfil     Category = "exfiltration"
+	CatOrigin    Category = "origin"
 	CatJudge     Category = "judge"
 	CatContain   Category = "containment"
 	CatScope     Category = "scope"

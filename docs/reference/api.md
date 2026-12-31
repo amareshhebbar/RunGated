@@ -5,6 +5,7 @@ Admin endpoints need `Authorization: Bearer <api key>`. Agent endpoints accept a
 | Method | Path | Purpose |
 | --- | --- | --- |
 | POST | `/v1/decide` | Get a verdict for an action |
+| POST | `/v1/sessions/request` | Tell the gateway what the user asked for in this session |
 | GET | `/v1/health`, `/v1/version` | Liveness, version and edition |
 | GET | `/metrics` | Prometheus metrics |
 | GET | `/v1/events`, `/v1/events/stream` | Recent events, live stream (SSE) |
